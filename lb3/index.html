@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9eb4b1">
+<title>LB 3 Übungen Bevölkerung</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Nachrichtenpult wie „Asien aktuell“: Kopfzeile mit Stand-Datum und Kant-K, Weltuhr, Rubriken als Chips (News, Übungen zu AB 3.2/3.3, Quiz). Farben aus dem Kopfband der LB-3-Präsentation. */
+:root {
+  --bg: #f4ede1;
+  --surface: #ffffff;
+  --fg: #1c2526;
+  --muted: #56656a;
+  --line: #ddd5c7;
+  --accent: #1f5f6b;
+  --accent-soft: #dde8e7;
+  --band: #9eb4b1;
+  --red: #c8553d;
+  --ok: #2f7a4f; --ok-soft: #dcefe3;
+  --warn: #9a6d10; --warn-soft: #f7ecd2;
+  --bad: #a8483a; --bad-soft: #f4dfda;
+  --chart: #ffffff; --chart-ink: #222222;
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121a1b; --surface: #1a2425; --fg: #e9eeee; --muted: #a2b0b2; --line: #2c3a3c;
+    --accent: #8fc1c7; --accent-soft: #1f3335; --band: #3e5a5c; --red: #e48b76;
+    --ok: #7cc79b; --ok-soft: #1d3326; --warn: #e2bb62; --warn-soft: #3a2f16; --bad: #e48b76; --bad-soft: #3a2420;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121a1b; --surface: #1a2425; --fg: #e9eeee; --muted: #a2b0b2; --line: #2c3a3c;
+  --accent: #8fc1c7; --accent-soft: #1f3335; --band: #3e5a5c; --red: #e48b76;
+  --ok: #7cc79b; --ok-soft: #1d3326; --warn: #e2bb62; --warn-soft: #3a2f16; --bad: #e48b76; --bad-soft: #3a2420;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, .card:focus-visible, .col:focus-visible, .pool:focus-visible, .bin:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Kopfzeile */
+.masthead { position: relative; display: grid; gap: 6px; padding-block: 28px 18px; padding-right: 76px; border-bottom: 2px solid var(--fg); }
+.kant { position: absolute; top: 22px; right: 0; width: 60px; height: auto; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kant { filter: invert(1); } }
+:root[data-theme="dark"] .kant { filter: invert(1); }
+.stamp { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.stamp b { color: var(--accent); font-weight: 500; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 7vw, 72px); line-height: .95; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+.lede { max-width: 62ch; margin: 6px 0 0; color: var(--muted); font-size: 17px; }
+
+/* Weltuhr */
+.clock { margin-top: 22px; background: var(--band); color: #10191a; border-radius: 8px; padding: 18px 20px; display: grid; gap: 14px; }
+.clock .lbl { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.clock .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 6.5vw, 64px); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.clock .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.tile { background: rgba(255,255,255,.55); border-radius: 6px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.tile b { font-family: var(--font-mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 13px; }
+.tile.plus b { color: #1d5a33; } .tile.minus b { color: #8a2f22; }
+.clock .note { font-size: 13px; margin: 0; }
+:root[data-theme="dark"] .clock, :root[data-theme="dark"] .tile { color: #10191a; }
+
+/* Rubriken */
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; gap: 8px; overflow-x: auto; padding-block: 12px; border-bottom: 1px solid var(--line); margin-top: 18px; align-items: center; }
+nav.tabs button { flex: 0 0 auto; font: 500 14px var(--font-body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+nav.tabs button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+nav.tabs .score { margin-left: auto; flex: 0 0 auto; font-family: var(--font-mono); font-size: 13px; color: var(--muted); padding-left: 8px; font-variant-numeric: tabular-nums; }
+main > section { padding-top: 26px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: 30px; margin: 0 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+.lead { margin: 0 0 12px; max-width: 75ch; }
+.lead .lf { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-right: 8px; }
+.hidden { display: none; }
+
+/* News */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+.news { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.tag { background: var(--accent-soft); color: var(--accent); padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+.tag.lz { background: var(--bad-soft); color: var(--bad); }
+.news h3 { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.news p { margin: 0; }
+.think { border-left: 3px solid var(--accent); padding: 6px 0 6px 12px; font-weight: 500; }
+.think span { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.src { margin-top: auto; font-size: 13px; color: var(--muted); }
+.src a { word-break: break-word; }
+
+/* Uebungen */
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.task h2 { font-size: 22px; margin: 0 0 6px; }
+.task h2 .n { color: var(--accent); margin-right: 8px; }
+.hint { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 64px; padding: 10px; border: 2px dashed var(--line); border-radius: 8px; background: var(--bg); }
+.pool.over, .col.over, .bin.over { background: var(--accent-soft); border-color: var(--accent); }
+.card { background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 7px 9px; font-size: 14px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; max-width: 280px; }
+.card .num { font-family: var(--font-mono); font-weight: 500; color: var(--accent); margin-right: 6px; }
+.card.sel { outline: 3px solid var(--red); }
+.card.dragging { opacity: .4; }
+.card.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.card.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.card.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+.card .fb { display: none; font-size: 13px; margin-top: 5px; border-top: 1px solid var(--line); padding-top: 4px; }
+.card.showfb .fb { display: block; }
+.model { margin: 12px 0 0; background: var(--chart); border-radius: 6px; padding: 6px; }
+.model svg { display: block; width: 100%; height: auto; }
+.cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.col { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-height: 150px; padding: 6px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.col .ch { font-weight: 600; font-size: 13px; text-align: center; background: var(--band); color: #10191a; border-radius: 4px; padding: 3px 2px; }
+.col .ch small { display: block; font-weight: 400; font-size: 11px; }
+.col .card { max-width: none; font-size: 12.5px; padding: 5px 6px; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.btn { font: 600 15px var(--font-body); padding: 9px 16px; border-radius: 6px; border: 0; background: var(--accent); color: var(--bg); cursor: pointer; }
+.btn.sec { background: transparent; color: var(--fg); border: 1px solid var(--fg); font-weight: 500; }
+.result { font-weight: 600; }
+.legend { font-size: 13px; color: var(--muted); }
+.legend span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 4px -2px 10px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.bin { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-height: 180px; padding: 8px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
+.bin h3 { width: 100%; margin: 0 0 4px; font-size: 15px; background: var(--band); color: #10191a; border-radius: 4px; padding: 4px 8px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+.q .qt { font-weight: 600; margin-bottom: 8px; }
+.q .qt .n { font-family: var(--font-mono); color: var(--accent); margin-right: 8px; font-weight: 500; }
+.opt { display: block; width: 100%; text-align: left; font: 500 15px var(--font-body); padding: 8px 12px; margin: 5px 0; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.opt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.q .expl { display: none; font-size: 14px; margin-top: 8px; color: var(--muted); }
+.q.done .expl { display: block; }
+.q .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.q .opts .opt { width: auto; display: inline-block; margin: 0; }
+.dgrid { display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
+.pyr svg { width: 100%; height: auto; display: block; background: var(--chart); border-radius: 6px; }
+/* Touch und kleine Bildschirme */
+button, .card, .col, .bin, .pool, .opt { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.btn, .opt, nav.tabs button { min-height: 44px; }
+#movebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 2px solid var(--accent);
+  box-shadow: 0 -4px 16px rgba(0,0,0,.12); padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+#movebar .mtitle { font-size: 13px; color: var(--muted); margin: 0 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#movebar .mtitle b { color: var(--fg); }
+#movebar .mbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); gap: 6px; }
+#movebar button.cancel { grid-column: 1 / -1; min-height: 40px; }
+#movebar button { min-height: 48px; font: 600 15px var(--font-body); border-radius: 8px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--fg); cursor: pointer; }
+#movebar button.back { background: transparent; border-color: var(--line); font-weight: 500; }
+body.moving { padding-bottom: 150px; }
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+footer ul { padding-left: 18px; margin: 6px 0; }
+@media (max-width: 820px) {
+  .cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .two, .dgrid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .masthead { padding-right: 56px; } .kant { width: 44px; } }
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .masthead { padding-block: 18px 14px; }
+  h1 { font-size: 40px; }
+  .lede { font-size: 15px; }
+  .clock { padding: 14px; margin-top: 14px; }
+  .clock .row { grid-template-columns: 1fr 1fr; }
+  .tile b { font-size: 18px; }
+  .tile span { font-size: 12px; }
+  nav.tabs .score { display: none; }
+  h2 { font-size: 24px; }
+  .task { padding: 12px; }
+  .task h2 { font-size: 19px; }
+  .pool .card { max-width: 100%; flex: 1 1 100%; font-size: 15px; padding: 10px 12px; }
+  .cols { grid-template-columns: 1fr; gap: 6px; }
+  .col { min-height: 52px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .col .ch { flex: 0 0 100%; text-align: left; padding: 4px 8px; }
+  .col .ch small { display: inline; margin-left: 6px; }
+  .col .card { flex: 1 1 100%; font-size: 14px; }
+  .bin { min-height: 90px; }
+  .q .opts { display: grid; grid-template-columns: 1fr 1fr; }
+  .q .opts .opt { width: 100%; }
+  .grid { gap: 12px; }
+  .news { padding: 14px; }
+  .news h3 { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<div id="movebar" hidden role="dialog" aria-label="Karte zuordnen"><p class="mtitle">Wohin gehört <b id="mvname"></b>? <span id="mvhint"></span></p><div class="mbtns" id="mvbtns"></div></div>
+<div class="wrap">
+  <header class="masthead">
+    <img class="kant" alt="Logo das Kant" src="data:image/png;base64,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">
+    <div class="stamp"><span><b id="stand">Stand 30.11.2026</b></span><span>Klasse 12 · LB 3 Bevölkerungsentwicklung und Verstädterung</span><span>Übungen zu AB 3.2 und AB 3.3</span></div>
+    <h1>Bevölkerung aktuell</h1>
+    <p class="lede">Die Weltuhr zeigt, wie die Menschheit gerade wächst. Darunter findet ihr aktuelle Meldungen zum Lernbereich und Übungen zu den Arbeitsblättern.</p>
+  </header>
+
+  <section class="clock" aria-labelledby="h-clock">
+    <div>
+      <div class="lbl" id="h-clock">Weltbevölkerung jetzt (Hochrechnung)</div>
+      <div class="big" id="popNow" aria-live="off">8.300.000.000</div>
+    </div>
+    <div class="row">
+      <div class="tile plus"><span>Geburten seit dem Öffnen der Seite</span><b id="bSince">0</b></div>
+      <div class="tile minus"><span>Sterbefälle seit dem Öffnen der Seite</span><b id="dSince">0</b></div>
+      <div class="tile"><span>Zuwachs heute weltweit</span><b id="gToday">0</b></div>
+      <div class="tile plus"><span>Geburten heute in Sachsen</span><b id="sbToday">0</b></div>
+      <div class="tile minus"><span>Sterbefälle heute in Sachsen</span><b id="sdToday">0</b></div>
+    </div>
+    <p class="note">Pro Sekunde kommen weltweit rund 4,2 Babys zur Welt und 2,0 Menschen sterben. Sachsen hat jeden Tag etwa 90 Sterbefälle mehr als Geburten. Denk weiter: Warum wächst die Welt, während Sachsen schrumpft?</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Rubriken">
+    <button class="active" data-tab="tn" role="tab">News</button>
+    <button data-tab="t1" role="tab">Aussagen zuordnen</button>
+    <button data-tab="t2" role="tab">Länder einordnen</button>
+    <button data-tab="t5" role="tab">Diagramme lesen</button>
+    <button data-tab="t3" role="tab">Push oder Pull?</button>
+    <button data-tab="t4" role="tab">Wissensquiz</button>
+    <span class="score" id="score" aria-live="polite">Punkte: 0</span>
+  </nav>
+
+  <main>
+<section id="tn" aria-labelledby="h-news">
+  <h2 id="h-news">News</h2>
+  <p class="sub">Echte Meldungen aus den letzten Monaten. Jede passt zu einem Thema des Lernbereichs. Neue Meldungen kommen alle zwei Wochen dazu.</p>
+  <div class="grid" id="newsGrid"></div>
+</section>
+<section id="t1" class="hidden">
+  <p class="lead"><span class="lf">Leitfrage</span> Wie verändert der demographische Übergang das Leben der Menschen? (Anwendung zu AB 3.2)</p>
+  <div class="task">
+    <h2><span class="n">1</span>Ziehe jede Aussage in die Phase, zu der sie am besten passt.</h2>
+    <p class="hint">Karte antippen und unten die Phase wählen (am Computer auch ziehen). Nach dem Prüfen zeigt ein Tipp auf eine Karte die Begründung.</p>
+    <div class="pool" id="pool1" data-zone="pool"></div>
+    <div class="model" id="model1"></div>
+    <div class="cols" id="cols1"></div>
+    <div class="controls">
+      <button class="btn" id="check1">Prüfen</button>
+      <button class="btn sec" id="reset1">Neu mischen</button>
+      <span class="result" id="res1" aria-live="polite"></span>
+      <span class="legend"><span style="background:var(--ok)"></span>passt <span style="background:var(--warn)"></span>vertretbar, gut begründen <span style="background:var(--bad)"></span>überdenken</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Tab 2: Laender ===== -->
+<section id="t2" class="hidden">
+  <p class="lead"><span class="lf">Leitfrage</span> Durchläuft jedes Land dieselbe demographische Entwicklung? (Übung zu AB 3.2, Aufgabe 3)</p>
+  <div class="task">
+    <h2><span class="n">2</span>Ordne die Länder anhand ihrer Geburten- und Sterberate einer Phase zu.</h2>
+    <p class="hint">Jede Runde bringt andere Länder. Geburtenrate (GR) und Sterberate (SR) je 1000 Einwohner, Werte 2023, gerundet.</p>
+    <div class="pool" id="pool2" data-zone="pool"></div>
+    <div class="model" id="model2"></div>
+    <div class="cols" id="cols2"></div>
+    <div class="controls">
+      <button class="btn" id="check2">Prüfen</button>
+      <button class="btn sec" id="reset2">Neue Länder</button>
+      <span class="result" id="res2" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Tab 5: Diagramme lesen ===== -->
+<section id="t5" class="hidden">
+  <p class="lead"><span class="lf">Leitfrage</span> Was verrät der Altersaufbau einer Bevölkerung über ihre Zukunft? (Übung zu AB 3.3)</p>
+  <div class="task">
+    <h2><span class="n">4</span>Lies das Bevölkerungsdiagramm und beantworte die drei Fragen.</h2>
+    <p class="hint">Links steht das Alter, rechts das Geburtsjahr (Stand 2024). Runde <span id="round5">1</span> von 8.</p>
+    <div class="dgrid">
+      <div class="pyr" id="pyr"></div>
+      <div>
+        <div class="q" id="q5a"></div>
+        <div class="q" id="q5b"></div>
+        <div class="q" id="q5c"></div>
+        <div class="controls"><button class="btn" id="next5">Nächstes Diagramm</button><button class="btn sec" id="reset5">Neu starten</button><span class="result" id="res5" aria-live="polite"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Tab 3: Push/Pull ===== -->
+<section id="t3" class="hidden">
+  <p class="lead"><span class="lf">Leitfrage</span> Warum wachsen die Städte im Globalen Süden so schnell?</p>
+  <div class="task">
+    <h2><span class="n">3</span>Ordne die Faktoren der Landflucht zu.</h2>
+    <div class="pool" id="pool3" data-zone="pool"></div>
+    <div class="two">
+      <div class="bin" id="push" data-zone="push"><h3>Push-Faktoren (ländlicher Raum)</h3></div>
+      <div class="bin" id="pull" data-zone="pull"><h3>Pull-Faktoren (Stadt)</h3></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="check3">Prüfen</button>
+      <button class="btn sec" id="reset3">Zurücksetzen</button>
+      <span class="result" id="res3" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Tab 4: MC ===== -->
+<section id="t4" class="hidden">
+  <p class="lead"><span class="lf">Wissensquiz</span> zum ganzen Lernbereich. Wähle jeweils eine Antwort.</p>
+  <div id="mc"></div>
+  <div class="controls"><button class="btn sec" id="reset4">Quiz neu starten</button><span class="result" id="res4" aria-live="polite"></span></div>
+</section>
+  </main>
+  <footer>
+    <ul>
+      <li>Weltuhr: Hochrechnung nach UN World Population Prospects 2024 (Mitte 2026 rund 8,30 Mrd. Menschen, etwa 132 Mio. Geburten und 63 Mio. Sterbefälle im Jahr). Sachsen: Statistisches Landesamt Sachsen, Medieninformation 95/2026 (2025: 23.126 Geburten, 56.411 Sterbefälle).</li>
+      <li>Modell schematisch nach Terra (Klett), eigene Darstellung. Länderdaten 2023 gerundet nach UN World Population Prospects 2024 und nationalen Statistikämtern.</li>
+      <li>Die Quellen der Meldungen stehen jeweils unter der Meldung.</li>
+    </ul>
+  </footer>
+</div>
+<script>
+"use strict";
+const PH = ["vorindustriell","frühindustriell","industriell","spätindustriell","postindustriell","demographischer Wandel","demographische Krise"];
+
+// [nr, text, akzeptierte Phasen (erste = beste), Begruendung]
+const STATEMENTS = [
+ [1,"Eine Mutter steht weinend am Grab ihres sechsten Kindes, das die Hungersnot nicht überlebt hat.",[1,2],"Viele Geburten und hohe, schwankende Sterberate durch Hungersnöte: Phase 1."],
+ [2,"Tom feiert seinen 50. Geburtstag mit sechs Kindern und 28 Enkeln. Seit einem Unfall sorgt sein ältester Sohn für ihn.",[2,3],"Hohe Geburtenrate, die Kinder überleben schon (sinkende Sterberate); Kinder als Altersvorsorge: Phase 2."],
+ [3,"Der Arzt im Dorf ist froh, dass die neue Kanalisation fertig ist. Die Abwässer fließen nicht mehr durch den Fluss, an dem die Kinder spielen.",[2],"Hygiene senkt die Sterberate, die Geburtenrate bleibt hoch: Phase 2."],
+ [4,"Altenpfleger ist ein Beruf mit Zukunft.",[6,7,5],"Alterung der Bevölkerung, Geburtenrate unter der Sterberate: Phase 6 oder 7."],
+ [5,"In den Städten wachsen die Elendsviertel, weil immer mehr Menschen vom Land in die Stadt ziehen.",[3,2],"Starkes natürliches Wachstum und Landflucht während der Industrialisierung: Phase 3."],
+ [6,"Die Nachrichten melden, dass das Bevölkerungswachstum nach Rekordwerten langsam zurückgeht.",[4,3],"Die Geburtenrate sinkt, das Wachstum nimmt nach dem Maximum ab: Phase 4 (Ende Phase 3)."],
+ [7,"Kevin bekommt viele Geschenke zum 18. Geburtstag, denn er ist der einzige Enkel seiner Großeltern.",[6,5,7],"Sehr niedrige Kinderzahl über zwei Generationen: Phase 6."],
+ [8,"Mark (35) und Lina (36) sind seit zehn Jahren ein Paar, haben aber keine Kinder. Beide verdienen gut und reisen gern.",[5,6],"Individualisierung, Berufstätigkeit, Wohlstand: sehr niedrige Geburtenrate, Phase 5 oder 6."],
+ [9,"Die Eltern können nur Sam, ihren ältesten Sohn, zur Schule schicken. Die Geschwister werden bei der Feldarbeit gebraucht.",[1,2],"Agrargesellschaft, Kinder als Arbeitskräfte, keine Schulpflicht: Phase 1 oder 2."],
+ [10,"Als John die erste Arztpraxis eröffnete, sprach sich das in den 50 umliegenden Dörfern schnell herum.",[2],"Medizinische Versorgung senkt die Sterberate: Phase 2."],
+ [11,"Obwohl ihr Mann nichts dagegen hätte, denkt Mary noch nicht an Kinder. Sie möchte erst als Krankenschwester arbeiten.",[4,5],"Berufstätigkeit der Frauen, spätere Familiengründung: Phase 4 oder 5."],
+ [12,"Die Regierung beschließt, eine gesetzliche Renten- und Krankenversicherung einzuführen.",[3],"Kinder sind nicht mehr nötig als Altersvorsorge, die Geburtenrate beginnt zu sinken: Phase 3."],
+ [13,"Jo heiratet die Frau seines Bruders, der an Cholera gestorben ist. Jos erste Frau starb bei der Geburt ihres siebten Kindes.",[1],"Seuchen, hohe Müttersterblichkeit, sehr viele Geburten: Phase 1."],
+ [14,"Maria wurde mit 14 verheiratet. Nach dem dritten Kind informiert sie sich im neuen Gesundheitszentrum über kostenlose Verhütung.",[3,2],"Erster Zugang zu Familienplanung, die Geburtenrate beginnt zu sinken: Phase 3."],
+ [15,"Mira (18) geht täglich 5 km zu Fuß zur Schule. Ihre Eltern arbeiten hart für das Schulgeld ihrer vier Kinder.",[3,4],"Bildung wird wichtiger, Kinder kosten Geld, die Kinderzahl sinkt: Phase 3 oder 4."],
+ [16,"In einer Kleinstadt im Vogtland schließt die letzte Grundschule. Der Bürgermeister wirbt um junge Familien aus Leipzig.",[7,6],"Kaum Geburten, Überalterung und Abwanderung: Phase 7 (oder 6)."]
+];
+// Laenderpool (ohne die Laender von AB 3.2: Niger, Nigeria, Indien, Deutschland)
+// [Name, GR, SR, akzeptierte Phasen (erste = beste), Begruendung]; Werte 2023 gerundet nach UN WPP 2024 bzw. nationalen Statistikaemtern
+const COUNTRY_POOL = [
+ ["Tschad",43,12,[2],"Sehr hohe Geburtenrate, die Sterberate ist schon deutlich gesunken: Phase 2."],
+ ["Somalia",44,11,[2],"Sehr hohe Geburtenrate bei gesunkener Sterberate: Phase 2."],
+ ["DR Kongo",41,9,[2,3],"Geburtenrate sehr hoch, Sterberate niedrig: Ende Phase 2."],
+ ["Mali",41,9,[2,3],"Geburtenrate sehr hoch, Sterberate niedrig: Ende Phase 2."],
+ ["Angola",38,7,[2,3],"Geburtenrate noch sehr hoch, beginnt aber zu sinken: Phase 2 bis 3."],
+ ["Uganda",37,5,[3,2],"Die Geburtenrate sinkt langsam, die Sterberate ist sehr niedrig: Phase 3."],
+ ["Äthiopien",31,6,[3],"Die Geburtenrate sinkt deutlich, das Wachstum ist noch hoch: Phase 3."],
+ ["Pakistan",27,7,[3],"Die Geburtenrate sinkt deutlich, hohes Wachstum: Phase 3."],
+ ["Kenia",27,5,[3],"Die Geburtenrate sinkt deutlich, hohes Wachstum: Phase 3."],
+ ["Philippinen",18,6,[4,3],"Die Geburtenrate ist schon stark gesunken, das Wachstum nimmt ab: Phase 4."],
+ ["Bangladesch",17,6,[4],"Die Geburtenrate ist stark gesunken, das Wachstum nimmt ab: Phase 4."],
+ ["Indonesien",16,7,[4],"Beide Raten niedrig, die Geburtenrate sinkt weiter: Phase 4."],
+ ["Mexiko",14,7,[4,5],"Beide Raten niedrig, geringes Wachstum: Phase 4."],
+ ["Vietnam",14,6,[4,5],"Beide Raten niedrig, geringes Wachstum: Phase 4."],
+ ["Iran",12,5,[5,4],"Die Geburtenrate ist in wenigen Jahrzehnten stark gefallen: Phase 4 bis 5."],
+ ["Brasilien",12,7,[5,4],"Beide Raten niedrig, nur noch geringes Wachstum: Phase 5."],
+ ["USA",11,9,[5],"Geburten- und Sterberate niedrig und fast gleich: Phase 5."],
+ ["Frankreich",10,9,[5],"Geburten- und Sterberate niedrig und fast gleich: Phase 5."],
+ ["China",6,8,[6],"Die Geburtenrate liegt seit Kurzem unter der Sterberate: Phase 6."],
+ ["Polen",7,11,[6,7],"Geburtenrate unter der Sterberate, die Bevölkerung schrumpft: Phase 6."],
+ ["Südkorea",5,7,[6,7],"Weltweit niedrigste Kinderzahl, Geburtenrate unter der Sterberate: Phase 6."],
+ ["Italien",6,11,[7,6],"Seit Langem sehr wenige Geburten und viele Sterbefälle: Phase 7."],
+ ["Japan",6,13,[7],"Sehr wenige Geburten, starke Überalterung, dauerhaft schrumpfend: Phase 7."],
+ ["Bulgarien",9,16,[7],"Sterberate weit über der Geburtenrate, Überalterung und Abwanderung: Phase 7."]
+];
+let COUNTRIES = [], lastCountries = [];
+function pickCountries(){
+  // je eine Gruppe pro Abschnitt des Modells, damit die ganze Kurve vorkommt; nicht dieselben Laender wie in der letzten Runde
+  const groups = [[2],[3],[4],[5],[6,7]];
+  const fresh = COUNTRY_POOL.filter(c => !lastCountries.includes(c[0]));
+  const src = fresh.length >= 8 ? fresh : COUNTRY_POOL;
+  const pick = [];
+  groups.forEach(g => {
+    const cand = shuffle(src.filter(c => g.includes(c[3][0]) && !pick.includes(c)));
+    if (cand.length) pick.push(cand[0]);
+  });
+  const rest = shuffle(src.filter(c => !pick.includes(c)));
+  if (rest.length) pick.push(rest[0]);
+  lastCountries = pick.map(c => c[0]);
+  return pick.map(c => [c[0], "GR " + c[1] + " ‰ · SR " + c[2] + " ‰", c[3], c[4]]);
+}
+const FACTORS = [
+ ["Dürre und Bodendegradation","push"],["Jobs im informellen Sektor","pull"],["Erbteilung, zu kleine Felder","push"],
+ ["Schulen und Universitäten","pull"],["fehlende Gesundheitsversorgung","push"],["Strom- und Wasseranschluss","pull"],
+ ["bewaffnete Konflikte","push"],["Verwandte leben schon in der Stadt","pull"],["niedrige Preise für Agrarprodukte","push"],
+ ["Hoffnung auf sozialen Aufstieg","pull"],["Klimawandel, Ernteausfälle","push"],["Krankenhäuser und Ärzte","pull"]
+];
+const MC = [
+ ["Warum wuchs die Weltbevölkerung im 20. Jahrhundert so schnell?",["Die Sterberate sank früher als die Geburtenrate.","Die Geburtenrate stieg weltweit stark an.","Es gab kaum noch Wanderungen.","Die Lebenserwartung sank."],0,"Medizin, Hygiene und Ernährung senkten die Sterberate, während die Geburtenrate noch lange hoch blieb."],
+ ["Wie berechnet man die natürliche Wachstumsrate?",["Geburtenrate minus Sterberate","Zuzüge minus Fortzüge","Geburtenrate plus Wanderungssaldo","Kinder je Frau mal Lebenserwartung"],0,"Wanderungen bleiben bei der natürlichen Wachstumsrate unberücksichtigt."],
+ ["Bei welcher Kinderzahl je Frau (TFR) bleibt eine Bevölkerung langfristig etwa gleich groß?",["etwa 1,5","etwa 2,1","etwa 3,0","etwa 1,0"],1,"Etwas mehr als 2, weil nicht alle Kinder das Erwachsenenalter erreichen."],
+ ["Sachsen hat einen positiven Wanderungssaldo und schrumpft trotzdem. Warum?",["Es sterben deutlich mehr Menschen, als geboren werden.","Die Zuwanderer werden nicht gezählt.","Die Geburtenrate liegt über der Sterberate.","Die Lebenserwartung sinkt stark."],0,"2025: rund 23.000 Geburten, aber über 56.000 Sterbefälle."],
+ ["Wann ist das natürliche Wachstum im Modell am größten?",["in Phase 1","am Übergang von Phase 2 zu Phase 3","in Phase 5","in Phase 7"],1,"Die Sterberate ist schon stark gesunken, die Geburtenrate noch hoch: Die Schere ist am weitesten geöffnet."],
+ ["Welche Aussage über das Modell des demographischen Übergangs stimmt?",["Es sagt die Entwicklung jedes Landes sicher voraus.","Es wurde aus der Entwicklung in England und Wales abgeleitet und ist keine Prognose.","Es berücksichtigt Wanderungen ausführlich.","Alle Länder durchlaufen die Phasen gleich schnell."],1,"Das Modell ist idealtypisch: Beginn, Dauer und Tempo unterscheiden sich stark (Dänemark ca. 160 Jahre, Japan ca. 40 Jahre)."],
+ ["Warum sank die Sterberate in vielen Ländern des Globalen Südens viel schneller als einst in Europa?",["Medizin und Hygiene wurden übernommen und mussten nicht erst entwickelt werden.","Dort gab es früher eine Industrialisierung.","Die Geburtenrate war dort niedriger.","Es gab keine Seuchen."],0,"Impfungen, Antibiotika und Hygienewissen standen sofort zur Verfügung."],
+ ["Was zeigt ein urnenförmiges Bevölkerungsdiagramm?",["sehr viele Kinder und Jugendliche","eine Geburtenrate unter der Sterberate und eine alternde Bevölkerung","gleich große Jahrgänge bei hoher Sterblichkeit","eine junge, schnell wachsende Bevölkerung"],1,"Schmale Basis, breite mittlere und ältere Jahrgänge: typisch für Deutschland oder Japan."],
+ ["Was bedeutet „demographische Dividende“?",["Der Anteil Erwerbsfähiger ist hoch, weil die Kinderzahl sinkt.","Der Staat zahlt Geld für jedes Kind.","Die Rentner finanzieren die Jungen.","Die Bevölkerung schrumpft durch Abwanderung."],0,"Wenige Abhängige je Erwerbsperson: eine Chance, die nur mit Bildung und Arbeitsplätzen genutzt wird."],
+ ["Wie unterscheiden sich Verstädterung und Urbanisierung?",["Beide Begriffe bedeuten genau dasselbe.","Verstädterung ist quantitativ (Anteil der Stadtbevölkerung), Urbanisierung meint städtische Lebensweisen.","Urbanisierung gibt es nur im Globalen Süden.","Verstädterung meint nur Megastädte."],1,"Städtische Lebensweisen breiten sich auch im ländlichen Raum aus."],
+ ["Was beschreibt „Verstädterung ohne Industrialisierung“?",["Städte wachsen schnell, obwohl kaum Industriearbeitsplätze entstehen.","Industriebetriebe ziehen aufs Land.","Städte schrumpfen wegen Deindustrialisierung.","Nur Dienstleistungsstädte wachsen."],0,"Viele Zugewanderte arbeiten im informellen Sektor, z. B. in Lagos."],
+ ["Was versteht man unter Metropolisierung?",["die Konzentration von Bevölkerung, Wirtschaft und Macht auf eine oder wenige Großstädte","den Rückgang der Einwohnerzahl in Großstädten","den Bau von Satellitenstädten","die Zunahme der Landbevölkerung"],0,"Oft entsteht eine Primatstadt, die alle anderen Städte des Landes weit überragt."],
+ ["Gated Communities direkt neben Slums sind ein Beispiel für …",["Segregation","Suburbanisierung","Tertiärisierung","natürliches Wachstum"],0,"Segregation ist die räumliche Trennung sozialer Gruppen in der Stadt."],
+ ["Ab welcher Einwohnerzahl spricht man meist von einer Megastadt?",["ab 1 Million","ab 5 Millionen","ab 10 Millionen","ab 50 Millionen"],2,"Die UN zählen Städte ab 10 Mio. Einwohnern als Megastädte."]
+];
+
+
+// ---------- NEWS (wird alle zwei Wochen aktualisiert) ----------
+// tags: "3.1" Weltbevoelkerung, "3.2" Modell, "3.3" Diagramme/Wandel, "3.4" Verstaedterung, "3.5" Megastaedte, "leipzig"
+const TAGNAME = {"3.1":"3.1 Weltbevölkerung","3.2":"3.2 Modell","3.3":"3.3 Demographischer Wandel","3.4":"3.4 Verstädterung","3.5":"3.5 Megastädte","leipzig":"Leipzig/Sachsen"};
+const NEWS = [
+ {tags:["3.3","leipzig"], date:"Juli 2026", title:"Sachsen hat die niedrigste Geburtenrate Deutschlands",
+  text:"Frauen in Deutschland bekamen 2025 im Schnitt nur noch 1,32 Kinder, so wenige wie zuletzt 2006. In Sachsen waren es sogar nur 1,16 Kinder je Frau, der niedrigste Wert aller Bundesländer. Ein Grund: Die Generation der möglichen Eltern ist klein, weil nach 1990 im Osten sehr wenige Kinder geboren wurden.",
+  think:"Erkläre, warum ein Geburtenknick von 1990 heute noch einmal zu weniger Geburten führt (Stichwort Echo-Effekt).",
+  src:[["Freie Presse, Juli 2026","https://www.freiepresse.de/nachrichten/sachsen/sachsen-verzeichnet-niedrigste-geburtenrate-deutschlands-artikel14315044"],["News4teachers, Juli 2026","https://www.news4teachers.de/2026/07/die-geburtenrate-in-deutschland-stuerzt-ab-es-fehlt-an-optimismus/"]]},
+ {tags:["3.3","3.4","leipzig"], date:"Juli 2026", title:"Leipzig wächst, Sachsen schrumpft",
+  text:"Ende 2025 lebten in Sachsen erneut etwas weniger Menschen als im Vorjahr. Nur Leipzig und Chemnitz legten zu, jeweils um 0,7 Prozent. Leipzig ist mit 615.932 Einwohnern die größte Stadt Sachsens. Das Durchschnittsalter liegt in Leipzig bei 42,3 Jahren, im Vogtlandkreis bei 50,2 Jahren.",
+  think:"Welche Push- und Pull-Faktoren erklären, dass junge Menschen nach Leipzig ziehen und das Vogtland altert?",
+  src:[["Statistisches Landesamt Sachsen, MI 95/2026","https://www.statistik.sachsen.de/download/presse-2026/mi_statistik-sachsen-095-2026_weltbevoelkerungstag_bevoelkerung_2025.pdf"]]},
+ {tags:["3.2","3.3"], date:"28.10.2026", title:"Südkorea: wieder mehr Babys",
+  text:"Südkorea hat weltweit die niedrigste Geburtenrate. 2025 stieg sie aber erstmals wieder, von 0,75 auf 0,80 Kinder je Frau, mit 254.300 Geburten. Im August 2026 kamen 23.703 Kinder zur Welt, so viele wie in keinem August seit 2019. Grund ist vor allem, dass wieder mehr Paare heiraten.",
+  think:"Passt ein Wiederanstieg der Geburten zum Modell des demographischen Übergangs? Nenne eine Grenze des Modells.",
+  src:[["Korea Times, 26.08.2026","https://koreatimes.co.kr/southkorea/society/20260826/koreas-births-rise-67-to-254300-in-2025"],["Korea Times, 28.10.2026","https://www.koreatimes.co.kr/southkorea/20261028/births-up-13-in-august-to-highest-in-7-years"]]},
+ {tags:["3.2","3.3"], date:"03.06.2026", title:"Japan: so wenige Geburten wie nie seit 1899",
+  text:"In Japan kamen 2025 nur 671.236 Babys mit japanischer Staatsangehörigkeit zur Welt, der niedrigste Wert seit Beginn der Statistik 1899. Gleichzeitig starben rund 1,59 Millionen Menschen. Die Bevölkerung schrumpfte damit allein durch den Sterbeüberschuss um über 900.000 Menschen.",
+  think:"Ordne Japan mit diesen Zahlen einer Phase des Modells zu und begründe.",
+  src:[["nippon.com (Jiji), 03.06.2026","https://www.nippon.com/en/news/yjj2026060300610/"]]},
+ {tags:["3.5"], date:"Mai 2026", title:"UN-Habitat: Wohnungskrise in den Städten",
+  text:"Laut dem Weltstädtebericht 2026 der Vereinten Nationen wohnen bis zu 3,4 Milliarden Menschen unzureichend. Über 1,1 Milliarden leben in informellen Siedlungen und Slums. Zwischen 2003 und 2023 wurden weltweit rund 64 Millionen Menschen aus ihren Wohnungen vertrieben. UN-Habitat empfiehlt, Slums vor Ort zu verbessern, statt sie abzureißen.",
+  think:"Vergleiche die Empfehlung von UN-Habitat mit dem Vorgehen in Makoko (Lagos).",
+  src:[["UN-Habitat, World Cities Report 2026","https://unhabitat.org/world-cities-report-2026"],["UN News, Mai 2026","https://news.un.org/en/story/2026/05/1167543"]]},
+ {tags:["3.5"], date:"März 2026", title:"Makoko: Tausende ohne Zuhause",
+  text:"Seit dem 23. Dezember 2025 ließ die Regierung des Bundesstaates Lagos große Teile der Pfahlbausiedlung Makoko abreißen. Offiziell ging es um Sicherheit unter einer Hochspannungsleitung. Berichte sprechen von über 3.000 zerstörten Häusern und mehr als 10.000 Obdachlosen, die Zahlen schwanken aber stark. Ein Gericht hatte Abrisse bereits 2025 untersagt.",
+  think:"Erläutere am Beispiel Makoko die Begriffe Marginalisierung und Segregation.",
+  src:[["Africanews, 15.01.2026","https://www.africanews.com/2026/01/15/makoko-demolitions-leave-thousands-homeless-as-lagos-clears-waterfront-settlement/"],["FairPlanet, 03.03.2026","https://www.fairplanet.org/story/mass-evictions-displace-thousands-in-lagos/"]]},
+ {tags:["3.2","3.3"], date:"19.01.2026", title:"China schrumpft das vierte Jahr in Folge",
+  text:"In China wurden 2025 nur 7,92 Millionen Kinder geboren, das sind 5,63 Geburten je 1000 Einwohner und so wenige wie seit 1949 nicht. Gleichzeitig starben 11,31 Millionen Menschen. Ende 2025 lebten noch knapp 1,405 Milliarden Menschen in China, rund 3,4 Millionen weniger als ein Jahr zuvor.",
+  think:"Berechne die natürliche Wachstumsrate Chinas für 2025 und ordne China in das Modell ein.",
+  src:[["PBS NewsHour, 19.01.2026","https://www.pbs.org/newshour/world/chinas-population-falls-again-as-birth-rate-drops-to-lowest-since-1949"],["ORF, 19.01.2026","https://orf.at/stories/3417545/"]]},
+ {tags:["3.1","3.3"], date:"2026", title:"Welt 2050: 9,6 Milliarden Menschen",
+  text:"Das Population Reference Bureau rechnet damit, dass die Weltbevölkerung von 8,2 Milliarden im Jahr 2026 auf 9,6 Milliarden im Jahr 2050 wächst. Gleichzeitig leben schon heute mehr als 2,8 Milliarden Menschen in Ländern, in denen es mehr über 65-Jährige als unter 15-Jährige gibt.",
+  think:"Erkläre, wie die Welt gleichzeitig wachsen und altern kann.",
+  src:[["Population Reference Bureau, 2026","https://prb.org/news/one-third-of-the-worlds-population-lives-where-older-adults-already-outnumber-children"]]}
+];
+const escH = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderNews(){
+  document.querySelector("#newsGrid").innerHTML = NEWS.map(x => `
+    <article class="news">
+      <div class="meta">${x.tags.map(t => `<span class="tag${t === "leipzig" ? " lz" : ""}">${escH(TAGNAME[t] || t)}</span>`).join("")}<span>${escH(x.date)}</span></div>
+      <h3>${escH(x.title)}</h3>
+      <p>${escH(x.text)}</p>
+      <p class="think"><span>Denk weiter</span>${escH(x.think)}</p>
+      <p class="src">Quelle: ${x.src.map(s => `<a href="${escH(s[1])}" target="_blank" rel="noopener">${escH(s[0])}</a>`).join(" · ")}</p>
+    </article>`).join("");
+}
+
+// ---------- Weltuhr ----------
+// Hochrechnung: 8,30 Mrd. am 01.07.2026 (UN WPP 2024), 132 Mio. Geburten und 63 Mio. Sterbefaelle pro Jahr
+const YEAR_S = 365.25 * 24 * 3600;
+const P0 = 8.30e9, T0 = Date.UTC(2026, 6, 1), BIRTHS = 132e6 / YEAR_S, DEATHS = 63e6 / YEAR_S;
+const SX_B = 23126 / 365 / 86400, SX_D = 56411 / 365 / 86400;   // Sachsen 2025
+const fmt = n => Math.floor(n).toLocaleString("de-DE");
+const opened = Date.now();
+function tick(){
+  const now = Date.now(), mid = new Date(); mid.setHours(0, 0, 0, 0);
+  const s = (now - T0) / 1000, sOpen = (now - opened) / 1000, sDay = (now - mid.getTime()) / 1000;
+  document.querySelector("#popNow").textContent = fmt(P0 + s * (BIRTHS - DEATHS));
+  $("#bSince").textContent = fmt(sOpen * BIRTHS);
+  $("#dSince").textContent = fmt(sOpen * DEATHS);
+  $("#gToday").textContent = "+" + fmt(sDay * (BIRTHS - DEATHS));
+  $("#sbToday").textContent = fmt(sDay * SX_B);
+  $("#sdToday").textContent = fmt(sDay * SX_D);
+}
+
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const SCORE = {t1:0,t2:0,t3:0,t4:0,t5:0};
+const MAX = {t1:STATEMENTS.length,t2:6,t3:FACTORS.length,t4:MC.length,t5:24};
+function updateScore(){
+  const s = Object.values(SCORE).reduce((a,b)=>a+b,0), m = Object.values(MAX).reduce((a,b)=>a+b,0);
+  $("#score").textContent = "Punkte: " + s + " / " + m;
+}
+
+// Modellgrafik (SVG, 7 gleich breite Phasen)
+function modelSVG(){
+  const W = 700, H = 120, pad = 2, ph = (W - 2*pad) / 7;
+  const B = [0,1.78,3.68,6.6,8.76,10.79,12.95,15.11];
+  const GR = [[0,40],[1.78,40],[3.68,40],[6.6,16],[8.76,12],[10.79,11],[12.95,8],[15.11,9]];
+  const SR = [[0,36],[1.78,36],[3.68,22],[6.6,13],[8.76,11],[10.79,11],[12.95,13],[15.11,12]];
+  const mx = x => { for (let i = 0; i < 7; i++) if (x >= B[i] - 1e-9 && x <= B[i+1] + 1e-9) return pad + (i + (x - B[i]) / (B[i+1] - B[i])) * ph; };
+  const my = y => H - 8 - y * (H - 16) / 44;
+  const path = pts => pts.map((p,i) => (i ? "L" : "M") + mx(p[0]).toFixed(1) + "," + my(p[1]).toFixed(1)).join(" ");
+  let g = "";
+  for (let i = 1; i < 7; i++) g += `<line x1="${pad+i*ph}" y1="4" x2="${pad+i*ph}" y2="${H-8}" stroke="#AFC3C7" stroke-width="1"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Modell des demographischen Übergangs: Geburtenrate und Sterberate in sieben Phasen">
+    ${g}<line x1="${pad}" y1="${H-8}" x2="${W-pad}" y2="${H-8}" stroke="#333" stroke-width="1"/>
+    <path d="${path(GR)}" fill="none" stroke="#C8553D" stroke-width="3"/>
+    <path d="${path(SR)}" fill="none" stroke="#1F5F6B" stroke-width="3" stroke-dasharray="8 5"/>
+    <text x="8" y="16" font-size="12" fill="#C8553D">Geburtenrate</text>
+    <text x="${pad+ph+12}" y="66" font-size="12" fill="#1F5F6B">Sterberate</text></svg>`;
+}
+
+// ---------- Drag and drop + Tippen ----------
+let selected = null;
+function makeCard(id, html, fb){
+  const c = document.createElement("div");
+  c.className = "card"; c.draggable = true; c.tabIndex = 0; c.dataset.id = id;
+  c.innerHTML = html + (fb ? `<div class="fb">${fb}</div>` : "");
+  c.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", id); c.classList.add("dragging"); });
+  c.addEventListener("dragend", () => c.classList.remove("dragging"));
+  c.addEventListener("click", e => {
+    e.stopPropagation();
+    if (c.classList.contains("ok") || c.classList.contains("warn") || c.classList.contains("bad")) c.classList.toggle("showfb");
+    if (selected === c) { c.classList.remove("sel"); selected = null; hideMove(); return; }
+    if (selected) selected.classList.remove("sel");
+    selected = c; c.classList.add("sel"); showMove(c);
+  });
+  c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.click(); } });
+  return c;
+}
+function makeZone(el, onDrop){
+  el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("over"); });
+  el.addEventListener("dragleave", () => el.classList.remove("over"));
+  el.addEventListener("drop", e => {
+    e.preventDefault(); el.classList.remove("over");
+    const id = e.dataTransfer.getData("text/plain");
+    const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (card) { clearMark(card); el.appendChild(card); onDrop && onDrop(); }
+  });
+  el.addEventListener("click", () => {
+    if (!selected) return;
+    clearMark(selected); selected.classList.remove("sel"); el.appendChild(selected); selected = null; hideMove(); onDrop && onDrop();
+  });
+  el.tabIndex = 0;
+  el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && selected) { e.preventDefault(); el.click(); } });
+}
+// Leiste am unteren Rand: nach dem Antippen einer Karte das Ziel waehlen (Handy/Tablet)
+function zoneLabel(z){
+  if (z.classList.contains("pool")) return "zurück";
+  if (z.dataset.phase) return z.dataset.phase;
+  const h = z.querySelector("h3"); return h ? h.textContent.split(" ")[0].replace("-Faktoren","") : "hier";
+}
+function showMove(card){
+  const sec = card.closest("section"); if (!sec) return;
+  const zones = [...sec.querySelectorAll(".col, .bin")];
+  const pool = sec.querySelector(".pool");
+  const name = card.querySelector(".num") ? card.querySelector(".num").textContent : card.textContent.slice(0, 40);
+  document.getElementById("mvname").textContent = name.length > 38 ? name.slice(0, 38) + "…" : name;
+  document.getElementById("mvhint").textContent = zones.some(z => z.dataset.phase) ? "Wähle die Phase." : "";
+  const box = document.getElementById("mvbtns"); box.innerHTML = "";
+  zones.concat(card.parentElement === pool ? [] : [pool]).forEach(z => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = zoneLabel(z);
+    if (z === pool) b.className = "back";
+    if (z === card.parentElement) b.disabled = true;
+    b.onclick = ev => { ev.stopPropagation(); z.click(); };
+    box.appendChild(b);
+  });
+  const c2 = document.createElement("button"); c2.type = "button"; c2.className = "back cancel"; c2.textContent = "Abbrechen";
+  c2.onclick = ev => { ev.stopPropagation(); if (selected) selected.classList.remove("sel"); selected = null; hideMove(); };
+  box.appendChild(c2);
+  document.getElementById("movebar").hidden = false; document.body.classList.add("moving");
+}
+function hideMove(){ document.getElementById("movebar").hidden = true; document.body.classList.remove("moving"); }
+function clearMark(c){ c.classList.remove("ok","warn","bad","showfb"); }
+
+function buildPhaseBoard(prefix, items, labelFn){
+  const pool = $("#pool" + prefix), cols = $("#cols" + prefix);
+  pool.innerHTML = ""; cols.innerHTML = "";
+  $("#model" + prefix).innerHTML = modelSVG();
+  shuffle(items).forEach(it => pool.appendChild(makeCard(prefix + "-" + it[0], labelFn(it), it[3])));
+  makeZone(pool);
+  for (let i = 1; i <= 7; i++){
+    const col = document.createElement("div");
+    col.className = "col"; col.dataset.phase = i;
+    col.innerHTML = `<div class="ch">Phase ${i}<small>${PH[i-1]}</small></div>`;
+    makeZone(col); cols.appendChild(col);
+  }
+}
+function checkPhaseBoard(prefix, items, resEl, key){
+  let ok = 0, warn = 0, open = 0;
+  items.forEach(it => {
+    const card = document.querySelector(`.card[data-id="${prefix}-${it[0]}"]`);
+    clearMark(card);
+    const col = card.parentElement.dataset.phase;
+    if (!col) { open++; return; }
+    const p = +col;
+    if (p === it[2][0]) { card.classList.add("ok"); ok++; }
+    else if (it[2].includes(p)) { card.classList.add("warn"); warn++; }
+    else card.classList.add("bad");
+  });
+  SCORE[key] = ok + warn; updateScore();
+  $(resEl).textContent = `${ok} passend, ${warn} vertretbar, ${items.length - ok - warn - open} überdenken` + (open ? `, ${open} noch nicht zugeordnet` : "") + ". Tippe auf eine Karte für die Begründung.";
+}
+
+// Tab 1
+const lab1 = it => `<span class="num">${it[0]}</span>${it[1]}`;
+function init1(){ buildPhaseBoard("1", STATEMENTS, lab1); $("#res1").textContent = ""; SCORE.t1 = 0; updateScore(); }
+$("#check1").onclick = () => checkPhaseBoard("1", STATEMENTS, "#res1", "t1");
+$("#reset1").onclick = init1;
+
+// Tab 2
+const lab2 = it => `<span class="num">${it[0]}</span><br>${it[1]}`;
+function init2(){ COUNTRIES = pickCountries(); buildPhaseBoard("2", COUNTRIES, lab2); $("#res2").textContent = ""; SCORE.t2 = 0; updateScore(); }
+$("#check2").onclick = () => checkPhaseBoard("2", COUNTRIES, "#res2", "t2");
+$("#reset2").onclick = init2;
+
+// Tab 3
+function init3(){
+  const pool = $("#pool3"); pool.innerHTML = "";
+  ["push","pull"].forEach(z => { const b = $("#" + z); b.querySelectorAll(".card").forEach(c => c.remove()); });
+  shuffle(FACTORS).forEach((f, i) => pool.appendChild(makeCard("3-" + f[0], f[0], null)));
+  $("#res3").textContent = ""; SCORE.t3 = 0; updateScore();
+}
+makeZone($("#pool3")); makeZone($("#push")); makeZone($("#pull"));
+$("#check3").onclick = () => {
+  let ok = 0, open = 0;
+  FACTORS.forEach(f => {
+    const c = document.querySelector(`.card[data-id="3-${CSS.escape(f[0])}"]`); clearMark(c);
+    const z = c.parentElement.dataset.zone;
+    if (z === "pool") { open++; return; }
+    if (z === f[1]) { c.classList.add("ok"); ok++; } else c.classList.add("bad");
+  });
+  SCORE.t3 = ok; updateScore();
+  $("#res3").textContent = `${ok} von ${FACTORS.length} richtig` + (open ? `, ${open} noch offen` : "") + ".";
+};
+$("#reset3").onclick = init3;
+
+// Tab 4
+function init4(){
+  const box = $("#mc"); box.innerHTML = ""; SCORE.t4 = 0; updateScore(); $("#res4").textContent = "";
+  let answered = 0;
+  MC.forEach((q, qi) => {
+    const d = document.createElement("div"); d.className = "q";
+    d.innerHTML = `<div class="qt"><span class="n">${qi + 1}</span>${q[0]}</div>`;
+    const order = shuffle(q[1].map((t, i) => [t, i]));
+    order.forEach(([t, i]) => {
+      const b = document.createElement("button"); b.className = "opt"; b.textContent = t;
+      b.onclick = () => {
+        if (d.classList.contains("done")) return;
+        d.classList.add("done"); answered++;
+        if (i === q[2]) { b.classList.add("right"); SCORE.t4++; }
+        else { b.classList.add("wrong"); d.querySelectorAll(".opt").forEach(o => { if (o.textContent === q[1][q[2]]) o.classList.add("right"); }); }
+        updateScore();
+        if (answered === MC.length) $("#res4").textContent = `Ergebnis: ${SCORE.t4} von ${MC.length} richtig.`;
+      };
+      d.appendChild(b);
+    });
+    const ex = document.createElement("div"); ex.className = "expl"; ex.textContent = q[3]; d.appendChild(ex);
+    box.appendChild(d);
+  });
+}
+$("#reset4").onclick = init4;
+
+// Tab 5: Bevoelkerungsdiagramme lesen
+const PYR = {
+ A:[2.043,2.155,2.303,2.452,2.675,3.046,3.195,3.12,2.972,3.046,3.418,3.715,3.789,3.343,2.786,2.229,1.857,1.189,0.52,0.149],
+ B:[7.802,6.632,5.637,4.792,4.073,3.462,2.943,2.501,2.126,1.807,1.536,1.306,1.11,0.943,0.802,0.682,0.579,0.492,0.419,0.356],
+ C:[3.236,3.236,3.236,3.236,3.236,3.204,3.172,3.139,3.107,3.074,3.01,2.913,2.783,2.589,2.265,1.845,1.359,0.841,0.388,0.129],
+ D:[4.032,4.36,4.594,4.688,4.548,4.313,4.032,3.704,3.329,2.907,2.485,2.063,1.641,1.266,0.891,0.563,0.328,0.164,0.07,0.023]
+};
+const FORMNAME = {A:"Urne", B:"Pyramide", C:"Glocke", D:"Pyramide mit schmaler werdender Basis"};
+const FORMPHASE = {A:[6,7], B:[1,2], C:[4,5], D:[3]};
+const FORMWHY = {A:"Wenige Geburten, viele Ältere: Geburtenrate unter der Sterberate.", B:"Sehr breite Basis: hohe Geburtenrate, nach oben schnell schmaler durch hohe Sterblichkeit.", C:"Junge Jahrgänge etwa gleich groß: Geburten- und Sterberate niedrig und ähnlich.", D:"Die jüngsten Jahrgänge werden kleiner: Die Geburtenrate beginnt zu sinken."};
+const YEAR = 2024;
+let r5 = 0, cur = null;
+function pyrSVG(v, mark){
+  const W = 420, H = 380, L = 44, R = 52, T = 14, Bm = 40, w = (W - L - R) / 2, cx = L + w, gh = (H - T - Bm) / 20;
+  const m = Math.ceil(Math.max(...v) * 1.1);
+  let g = "";
+  v.forEach((x, i) => {
+    const y = H - Bm - (i + 1) * gh, bw = x / m * w;
+    const hl = i === mark ? ' stroke="#111" stroke-width="2.5"' : "";
+    g += `<rect x="${cx - bw}" y="${y + 0.6}" width="${bw}" height="${gh - 1.2}" fill="#1F5F6B"${hl}/><rect x="${cx}" y="${y + 0.6}" width="${bw}" height="${gh - 1.2}" fill="#C8553D"${hl}/>`;
+  });
+  for (let a = 0; a <= 100; a += 10){
+    const y = H - Bm - a / 5 * gh;
+    g += `<line x1="${L - 4}" y1="${y}" x2="${L}" y2="${y}" stroke="#222"/><text x="${L - 7}" y="${y + 4}" font-size="11" text-anchor="end">${a}</text>`;
+    g += `<line x1="${W - R}" y1="${y}" x2="${W - R + 4}" y2="${y}" stroke="#222"/><text x="${W - R + 7}" y="${y + 4}" font-size="11">${YEAR - a}</text>`;
+  }
+  g += `<line x1="${L}" y1="${T}" x2="${L}" y2="${H - Bm}" stroke="#222"/><line x1="${W - R}" y1="${T}" x2="${W - R}" y2="${H - Bm}" stroke="#222"/><line x1="${L}" y1="${H - Bm}" x2="${W - R}" y2="${H - Bm}" stroke="#222"/>`;
+  g += `<text x="${L + w / 2}" y="${H - Bm + 16}" font-size="12" text-anchor="middle" fill="#1F5F6B">Männer</text><text x="${cx + w / 2}" y="${H - Bm + 16}" font-size="12" text-anchor="middle" fill="#C8553D">Frauen</text>`;
+  g += `<text x="${W / 2}" y="${H - 6}" font-size="11" text-anchor="middle" fill="#555">Alter links, Geburtsjahr rechts (Stand ${YEAR})</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bevölkerungsdiagramm">${g}</svg>`;
+}
+function ask(box, title, options, isRight, explain){
+  box.className = "q"; box.innerHTML = `<div class="qt">${title}</div><div class="opts"></div><div class="expl"></div>`;
+  const o = box.querySelector(".opts");
+  options.forEach(t => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = t;
+    b.onclick = () => {
+      if (box.classList.contains("done")) return;
+      box.classList.add("done");
+      if (isRight(t)) { b.classList.add("right"); SCORE.t5++; updateScore(); }
+      else { b.classList.add("wrong"); o.querySelectorAll(".opt").forEach(x => { if (isRight(x.textContent)) x.classList.add("right"); }); }
+      box.querySelector(".expl").textContent = explain;
+    };
+    o.appendChild(b);
+  });
+}
+function round5(){
+  r5++; $("#round5").textContent = r5; $("#res5").textContent = "";
+  const keys = Object.keys(PYR), k = keys[Math.floor(Math.random() * keys.length)];
+  const v = PYR[k].map(x => Math.max(0.02, x * (0.93 + Math.random() * 0.14)));
+  const mark = 2 + Math.floor(Math.random() * 15);
+  $("#pyr").innerHTML = pyrSVG(v, mark);
+  ask($("#q5a"), "1 Welche Grundform zeigt das Diagramm?", Object.values(FORMNAME), t => t === FORMNAME[k], FORMWHY[k]);
+  ask($("#q5b"), "2 Zu welcher Phase des demographischen Übergangs passt es am besten?", ["Phase 1","Phase 2","Phase 3","Phase 4","Phase 5","Phase 6","Phase 7"],
+      t => FORMPHASE[k].includes(+t.slice(-1)), "Passend: Phase " + FORMPHASE[k].join(" oder ") + ".");
+  const a0 = mark * 5, right = `${YEAR - a0 - 4}–${YEAR - a0}`;
+  const opts = shuffle([right, `${YEAR - a0 - 14}–${YEAR - a0 - 10}`, `${YEAR - a0 + 6}–${YEAR - a0 + 10}`, `${a0}–${a0 + 4}`]);
+  ask($("#q5c"), `3 Die schwarz umrandete Altersgruppe ist ${a0} bis ${a0 + 4} Jahre alt. In welchen Jahren wurde sie geboren?`, opts, t => t === right,
+      `Geburtsjahr = ${YEAR} minus Alter: ${YEAR} − ${a0 + 4} bis ${YEAR} − ${a0}.`);
+  $("#next5").textContent = r5 >= 8 ? "Auswertung" : "Nächstes Diagramm";
+}
+$("#next5").onclick = () => {
+  if (r5 >= 8) { $("#res5").textContent = `Ergebnis: ${SCORE.t5} von 24 Punkten.`; return; }
+  round5();
+};
+function init5(){ r5 = 0; SCORE.t5 = 0; updateScore(); round5(); }
+$("#reset5").onclick = init5;
+
+// Tabs (auch per Direktlink, z. B. ...html#diagramme)
+const HASH = {news:"tn", zuordnen:"t1", laender:"t2", pushpull:"t3", quiz:"t4", diagramme:"t5"};
+function showTab(id){
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("active", x.dataset.tab === id));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== id));
+  if (selected) { selected.classList.remove("sel"); selected = null; }
+  hideMove();
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  showTab(b.dataset.tab);
+  const h = Object.keys(HASH).find(k => HASH[k] === b.dataset.tab); history.replaceState(null, "", "#" + h);
+});
+renderNews(); init1(); init2(); init3(); init4(); init5(); updateScore();
+tick(); setInterval(tick, 250);
+function fromHash(){ const t = HASH[location.hash.slice(1)]; showTab(t || "tn"); }
+fromHash(); window.addEventListener("hashchange", fromHash);
+</script>
+</body>
+</html>
