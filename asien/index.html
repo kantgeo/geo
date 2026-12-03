@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asien aktuell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Nachrichtenpult — schmale Kopfzeile mit Stand-Datum, Stationsfilter, dann Meldungen, Fotos, Videos, Quiz */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1c1d22;
+  --muted: #5b616d;
+  --line: #dde0e6;
+  --accent: #a8483a;
+  --accent-soft: #f4dfda;
+  --ok: #2f7a4f;
+  --ok-soft: #dcefe3;
+  --bad: #a8483a;
+  --p2: #2f5f9e;
+  --sea: #dfe8ef;
+  --land: #f3f1ec;
+  --border: #9aa3ad;
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131519; --surface: #1b1e24; --fg: #eceef2; --muted: #a0a6b2; --line: #2d313a;
+    --accent: #e48b76; --accent-soft: #3a2420; --ok: #7cc79b; --ok-soft: #1d3326; --bad: #e48b76;
+    --p2: #8db4ec; --sea: #17222d; --land: #2b2f36; --border: #5a636f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131519; --surface: #1b1e24; --fg: #eceef2; --muted: #a0a6b2; --line: #2d313a;
+  --accent: #e48b76; --accent-soft: #3a2420; --ok: #7cc79b; --ok-soft: #1d3326; --bad: #e48b76;
+    --p2: #8db4ec; --sea: #17222d; --land: #2b2f36; --border: #5a636f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.masthead { position: relative; display: grid; gap: 6px; padding-block: 28px 18px; padding-right: 76px; border-bottom: 2px solid var(--fg); }
+.kant { position: absolute; top: 22px; right: 0; width: 60px; height: auto; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kant { filter: invert(1); } }
+:root[data-theme="dark"] .kant { filter: invert(1); }
+@media (max-width: 520px) { .masthead { padding-right: 56px; } .kant { width: 44px; } }
+.stamp { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.stamp b { color: var(--accent); font-weight: 500; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 7vw, 72px); line-height: .95; margin: 0;
+  letter-spacing: -.02em; text-wrap: balance; }
+.lede { max-width: 62ch; margin: 6px 0 0; color: var(--muted); font-size: 17px; }
+.task { margin-top: 14px; padding: 14px 16px; background: var(--accent-soft); border-radius: 6px; max-width: 70ch; }
+.task strong { font-weight: 600; }
+nav.filter { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; gap: 8px; overflow-x: auto; padding-block: 12px; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.chip { flex: 0 0 auto; font: 500 14px var(--font-body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+section { padding-top: 36px; scroll-margin-top: 60px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: 30px; margin: 0 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+.news { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex;
+  flex-direction: column; gap: 10px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.tag { background: var(--accent-soft); color: var(--accent); padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+.news h3 { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.news p { margin: 0; }
+.think { border-left: 3px solid var(--accent); padding: 6px 0 6px 12px; font-weight: 500; }
+.think span { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent); font-weight: 500; }
+.src { margin-top: auto; font-size: 13px; color: var(--muted); }
+.src a { word-break: break-word; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  display: flex; flex-direction: column; min-width: 0; }
+figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--line); }
+figcaption { padding: 12px 14px 14px; display: grid; gap: 6px; font-size: 15px; }
+figcaption .credit { font-size: 12px; color: var(--muted); }
+.videos { display: grid; gap: 10px; }
+.video { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: start; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.video .who { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.video h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.video p { margin: 0; color: var(--muted); }
+@media (max-width: 520px) { .video { grid-template-columns: 1fr; gap: 4px; } }
+.quiz { display: grid; gap: 14px; max-width: 760px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.q p { margin: 0 0 10px; font-weight: 600; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { font: 500 15px var(--font-body); padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--fg); cursor: pointer; }
+.opt.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.opt.wrong { background: var(--accent-soft); border-color: var(--bad); color: var(--bad); }
+.fb { margin: 10px 0 0; font-size: 14px; color: var(--muted); min-height: 1.4em; }
+.score { font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+button.reset { font: 500 14px var(--font-body); padding: 8px 14px; border-radius: 6px; border: 1px solid var(--fg);
+  background: transparent; color: var(--fg); cursor: pointer; justify-self: start; }
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+footer ul { padding-left: 18px; margin: 6px 0; }
+/* Spiele: Karte links/oben, Steuerung als schmale Leiste */
+.gametabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.gametab { font: 600 16px var(--font-body); padding: 10px 16px; border-radius: 6px; border: 1px solid var(--fg);
+  background: transparent; color: var(--fg); cursor: pointer; }
+.gametab[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+.game { display: grid; gap: 12px; scroll-margin-top: 66px; }
+.setup { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 14px 16px; }
+.setup label, .setup .fld { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.setup select, .setup input[type="text"] { font: 500 15px var(--font-body); padding: 7px 10px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); min-width: 0; }
+.setup input[type="text"] { width: 9.5em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: 500 15px var(--font-body); padding: 7px 12px; border: 0; background: var(--bg); color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.go { font: 600 16px var(--font-body); padding: 9px 18px; border-radius: 6px; border: 0; background: var(--accent);
+  color: var(--surface); cursor: pointer; }
+.go:disabled { opacity: .45; cursor: default; }
+.ghost { font: 500 14px var(--font-body); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; }
+.best { font-size: 13px; color: var(--muted); flex-basis: 100%; }
+.hud { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px); z-index: 4; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between;
+  background: var(--fg); color: var(--bg); border-radius: 8px; padding: 12px 16px; }
+.hud .ask { display: grid; gap: 0; min-width: 0; }
+.hud .ask small { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.hud .ask strong { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.1; }
+.hud .nums { display: flex; gap: 16px; font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+.hud .nums span { display: grid; text-align: right; }
+.hud .nums small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.fbline { min-height: 1.6em; font-weight: 600; }
+.fbline.ok { color: var(--ok); } .fbline.bad { color: var(--bad); }
+.mapbox { position: relative; width: min(100%, calc(68vh * 1.044)); justify-self: center; background: var(--sea); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  max-width: 100%; }
+.mapbox svg { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.mapbox .land { fill: var(--land); stroke: var(--border); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.mapbox .grat { fill: none; stroke: var(--border); stroke-width: .5; stroke-dasharray: 3 4; opacity: .55; vector-effect: non-scaling-stroke; }
+.mapbox .hl-ok { fill: var(--ok); fill-opacity: .55; stroke: var(--ok); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mapbox .hl-bad { fill: var(--bad); fill-opacity: .45; stroke: var(--bad); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mapbox .dot-you { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mapbox .dot-p2 { fill: var(--p2); stroke: var(--surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mapbox .dot-goal { fill: var(--ok); stroke: var(--surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mapbox .ln { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.mapbox .lbl { font-family: var(--font-body); font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--sea); stroke-width: 3px;
+  stroke-linejoin: round; pointer-events: none; }
+.zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+.zoom button { width: 36px; height: 36px; font: 600 18px var(--font-body); border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; }
+.maphint { position: absolute; left: 8px; bottom: 6px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.result { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+.result h3 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+.result p { margin: 0; }
+.result .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.misses { font-size: 14px; color: var(--muted); }
+.fotogrid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .fotogrid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.fotocard { margin: 0; }
+.fotocard img { aspect-ratio: 3 / 2; object-fit: cover; }
+.fotocard figcaption { gap: 4px; }
+@media (max-width: 620px) { .fotocard img { max-height: 30vh; } .hud .ask strong { font-size: 20px; } .hud { padding: 10px 12px; } }
+.joker { font-size: 15px; font-weight: 600; color: var(--accent); min-height: 0; }
+.scoreline { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.scoreline b { font-family: var(--font-display); }
+.hide { display: none !important; }
+.empty { color: var(--muted); font-style: italic; }
+@media (prefers-reduced-motion: no-preference) { .chip, .opt { transition: background .15s, color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <img class="kant" src="img/logo_k.png" alt="Logo das Kant">
+    <div class="stamp"><span><b>Stand 30.11.2026</b></span><span>Klasse 8 · LB 3 Asien Wirtschaft</span><span>Digitale Erweiterung zu den Stationen 3.1–3.9</span></div>
+    <h1>Asien aktuell</h1>
+    <p class="lede">Was gerade im asiatisch-pazifischen Wirtschaftsraum passiert: echte Meldungen aus den letzten Wochen, Fotos, Videos und ein Schnell-Quiz. Jede Meldung passt zu einer eurer Stationen.</p>
+    <div class="task"><strong>Dein Auftrag als Nachrichten-Detektiv:</strong> Wähle zwei Meldungen. Notiere im Hefter für jede: Was ist passiert? Zu welcher Station passt sie? Was ändert sie an deinem Wissen aus der Station? Beantworte dann die Denkfrage.</div>
+    <p class="lede" style="margin-top:4px">Schon fertig? <a href="#spiele">Zu den Spielen: Topographie-Rennen und Foto-Detektiv</a></p>
+  </header>
+
+  <nav class="filter" aria-label="Nach Station filtern" id="filter"></nav>
+
+  <section id="nachrichten" aria-labelledby="h-news">
+    <h2 id="h-news">Nachrichten</h2>
+    <p class="sub">Eigene Kurzfassungen nach den verlinkten Berichten. Zahlen können sich ändern, prüfe im Zweifel die Quelle.</p>
+    <div class="grid" id="news"></div>
+    <p class="empty hide" id="news-empty">Zu dieser Station gibt es gerade keine Meldung. Schau bei den Fotos oder Videos.</p>
+  </section>
+
+  <section id="fotos" aria-labelledby="h-photos">
+    <h2 id="h-photos">Fotos</h2>
+    <p class="sub">Jedes Foto hat einen Bildauftrag. Beantworte ihn mündlich mit deinem Partner oder schriftlich im Hefter.</p>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <section id="videos" aria-labelledby="h-videos">
+    <h2 id="h-videos">Videos und Weiterlesen</h2>
+    <p class="sub">Die Links öffnen die Seiten der Sender in einem neuen Tab. Kopfhörer benutzen.</p>
+    <div class="videos" id="videolist"></div>
+  </section>
+
+  <section id="quiz" aria-labelledby="h-quiz">
+    <h2 id="h-quiz">Schnell-Quiz zu den Nachrichten</h2>
+    <p class="sub">Erst die Meldungen lesen, dann raten. Du siehst sofort, ob es stimmt.</p>
+    <div class="quiz" id="quizbox"></div>
+  </section>
+
+  <section id="spiele" aria-labelledby="h-games">
+    <h2 id="h-games">Spiele</h2>
+    <p class="sub">Allein gegen die Uhr oder zu zweit an einem Gerät. Mit den Knöpfen + und − (oder zwei Fingern) zoomst du, mit gedrückter Maus oder einem Finger verschiebst du die Karte.</p>
+    <div class="gametabs" role="tablist" aria-label="Spiel wählen">
+      <button class="gametab" type="button" role="tab" id="tab-topo" aria-selected="true" aria-controls="g-topo">Topographie-Rennen</button>
+      <button class="gametab" type="button" role="tab" id="tab-foto" aria-selected="false" aria-controls="g-foto">Foto-Detektiv</button>
+    </div>
+
+    <div class="game" id="g-topo" role="tabpanel" aria-labelledby="tab-topo">
+      <div class="setup" id="topo-setup">
+        <label for="topo-cat">Was willst du üben?
+          <select id="topo-cat">
+            <option value="alle">Alles aus Station 3.1 (45 Objekte)</option>
+            <option value="staat">15 Staaten</option>
+            <option value="stadt">14 Hauptstädte</option>
+            <option value="insel">10 Inseln</option>
+            <option value="meer">6 Meere und Ozeane</option>
+          </select>
+        </label>
+        <div class="fld"><span>Spielart</span>
+          <div class="seg" id="topo-mode"><button type="button" id="topo-m1" data-m="1" aria-pressed="true">Allein</button><button type="button" id="topo-m2" data-m="2" aria-pressed="false">Duell zu zweit</button></div>
+        </div>
+        <label for="topo-n1" class="duo hide">Spieler 1<input type="text" id="topo-n1" value="Spieler 1" maxlength="16"></label>
+        <label for="topo-n2" class="duo hide">Spieler 2<input type="text" id="topo-n2" value="Spieler 2" maxlength="16"></label>
+        <button class="go" type="button" id="topo-start">Rennen starten</button>
+        <p class="best" id="topo-best"></p>
+      </div>
+      <div class="hud hide" id="topo-hud">
+        <div class="ask"><small id="topo-kind">Klicke auf</small><strong id="topo-target">…</strong></div>
+        <div class="nums"><span><small>Zeit</small><b id="topo-time">0:00,0</b></span><span><small>Objekt</small><b id="topo-prog">0/0</b></span><span><small>Treffer</small><b id="topo-hits">0</b></span></div>
+      </div>
+      <p class="fbline" id="topo-fb" aria-live="polite">Wähle oben, was du üben willst, und starte das Rennen. Die Reihenfolge ist jedes Mal anders.</p>
+      <div class="mapbox" id="topo-map"></div>
+      <div class="result hide" id="topo-result"></div>
+    </div>
+
+    <div class="game hide" id="g-foto" role="tabpanel" aria-labelledby="tab-foto">
+      <div class="setup" id="foto-setup">
+        <div class="fld"><span>Spielart</span>
+          <div class="seg" id="foto-mode"><button type="button" id="foto-m1" data-m="1" aria-pressed="true">Allein</button><button type="button" id="foto-m2" data-m="2" aria-pressed="false">Duell zu zweit</button></div>
+        </div>
+        <label for="foto-n1" class="duo hide">Spieler 1<input type="text" id="foto-n1" value="Spieler 1" maxlength="16"></label>
+        <label for="foto-n2" class="duo hide">Spieler 2<input type="text" id="foto-n2" value="Spieler 2" maxlength="16"></label>
+        <button class="go" type="button" id="foto-start">5 Fotos starten</button>
+        <p class="best" id="foto-best">Wo wurde das Foto aufgenommen? Setze deine Nadel auf die Karte und logge ein. Je näher, desto mehr Punkte (höchstens 5000 pro Foto). Der Joker zeigt drei Orte zur Auswahl, halbiert aber deine Punkte.</p>
+      </div>
+      <div class="hud hide" id="foto-hud">
+        <div class="ask"><small id="foto-who">Foto</small><strong id="foto-q">Wo ist das?</strong></div>
+        <div class="nums"><span><small>Foto</small><b id="foto-prog">0/5</b></span><span id="foto-s1"><small>Punkte</small><b>0</b></span><span id="foto-s2" class="hide"><small>Punkte</small><b>0</b></span></div>
+      </div>
+      <div class="fotogrid">
+        <figure class="fotocard hide" id="foto-card">
+          <img id="foto-img" src="img/geo_hafen_sg.jpg" alt="Rätselfoto">
+          <figcaption>
+            <span class="joker" id="foto-joker" aria-live="polite"></span>
+            <span id="foto-info" aria-live="polite"></span>
+            <span class="row" style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="go" type="button" id="foto-lock" disabled>Einloggen</button>
+              <button class="ghost" type="button" id="foto-jk">Joker: 3 Orte zur Auswahl</button>
+              <button class="go hide" type="button" id="foto-next">Nächstes Foto</button>
+            </span>
+            <span class="credit" id="foto-credit"></span>
+          </figcaption>
+        </figure>
+        <div class="game">
+          <p class="fbline" id="foto-fb" aria-live="polite"></p>
+          <div class="mapbox" id="foto-map"></div>
+        </div>
+      </div>
+      <div class="result hide" id="foto-result"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Bildnachweise</strong> (Wikimedia Commons, Fotos verkleinert):</p>
+    <ul id="credits"></ul>
+    <p>Spielkarte: Natural Earth (gemeinfrei), vereinfacht.</p>
+    <p>Texte: eigene Kurzfassungen nach den jeweils verlinkten Berichten, Stand 30.11.2026. Grundlage im Unterricht bleibt Terra Geographie 8 Sachsen, Klett, S. 92–111.</p>
+  </footer>
+</div>
+
+<script>
+const STATIONS = [
+  ["alle", "Alle"], ["3.2", "3.2 Naturgefahren"], ["3.3", "3.3 Weltwirtschaft"], ["3.4", "3.4 Japan"],
+  ["3.5", "3.5 Roboter"], ["3.6", "3.6 Toyota"], ["3.7", "3.7 Malaysia"], ["3.8", "3.8 Palmöl"],
+  ["3.9", "3.9 ASEAN"], ["leipzig", "Leipzig"]
+];
+
+const NEWS = [
+  { tags: ["3.2"], date: "19.11.2026", title: "Erdbeben in Kumamoto: Die Region kommt nicht zur Ruhe",
+    text: "Am 19. November um 2:22 Uhr nachts bebte im Süden der Insel Kyushu die Erde mit der Stärke 5,7. Zwei Menschen wurden leicht verletzt, eine Tsunami-Gefahr bestand laut Wetterbehörde JMA nicht. Die Präfektur Kumamoto war schon im Juli 2026 von einem schweren Beben getroffen worden. Die Behörde warnte, dass in den nächsten Tagen weitere starke Erdstöße möglich sind.",
+    think: "Warum gibt es gerade in Japan so viele Erdbeben? Erkläre mit den Platten aus Station 3.2.",
+    src: [["The Nation/Jiji, 19.11.2026", "https://www.nationthailand.com/news/40073696"],
+          ["China Daily HK, 19.11.2026", "https://www.chinadailyhk.com/article/642914"]] },
+  { tags: ["3.7", "3.3"], date: "17.11.2026", title: "Malaysia zieht so viele Investitionen an wie nie",
+    text: "Von Januar bis September 2026 hat Malaysia Investitionen über 350,4 Milliarden Ringgit genehmigt, 20,7 Prozent mehr als im Vorjahr. Es geht um 4.387 Projekte, die rund 152.000 Arbeitsplätze schaffen könnten. Am meisten Geld fließt in den Bundesstaat Johor nahe Singapur, dahinter folgen Selangor und Penang. Ein großer Teil der Projekte sind Rechenzentren für Cloud-Dienste und künstliche Intelligenz.",
+    think: "Vergleiche mit Station 3.7: Früher Kautschuk und Zinn, heute Chips und Rechenzentren. Was sagt das über Malaysias Entwicklung?",
+    src: [["The Star, 17.11.2026", "https://www.thestar.com.my/business/business-news/2026/11/17/malaysia-records-rm3504bil-approved-investments-in-9m26-up-207---mida"],
+          ["Bernama/MIDA, 17.11.2026", "https://bernama.com/en/press/news.php?id=2635478"]] },
+  { tags: ["leipzig", "3.3"], date: "16.11.2026", title: "Gericht bremst Ausbau des Frachtflughafens Leipzig/Halle",
+    text: "Der Flughafen Leipzig/Halle mit dem größten DHL-Drehkreuz der Welt will mehr Platz für Frachtflugzeuge schaffen, auch für Flüge aus Asien. Dagegen hatten zehn Parteien geklagt, darunter der Umweltverband BUND, die Stadt Schkeuditz und Anwohner. Das Oberverwaltungsgericht in Bautzen wies die Klagen wegen Lärm und Klima am 16. November größtenteils ab. Weil aber der Naturschutz nicht richtig geprüft wurde, darf der Ausbau vorerst nicht umgesetzt werden.",
+    think: "Wer profitiert vom Ausbau, wer trägt die Nachteile? Nenne je zwei Gruppen und denke an die Waren aus Asien.",
+    src: [["Leipziger Internet Zeitung, 16.11.2026", "https://www.l-iz.de/politik/region/2026/11/erweiterung-des-flughafens-leipzig-halle-rechtswidrig-ovg-gibt-bund-naturschutz-recht-klimaschutz-nicht-676192"],
+          ["Volksstimme/dpa, 16.11.2026", "https://www.volksstimme.de/panorama/klagen-gegen-flughafen-ausbau-grossteils-erfolglos-4357436"]] },
+  { tags: ["3.4"], date: "27.11.2026", title: "Der Yen ist so schwach wie lange nicht",
+    text: "Mitte November fiel die japanische Währung zeitweise über 160 Yen pro US-Dollar. Weil Japan fast alle Rohstoffe einführen muss, werden Öl, Gas und Strom teurer. In Tokio stieg die Kerninflation im November auf 2,9 Prozent. Viele Fachleute erwarten deshalb, dass die Bank von Japan am 17. und 18. Dezember den Leitzins von 1,25 auf 1,5 Prozent erhöht.",
+    think: "Warum trifft ein schwacher Yen ein rohstoffarmes Land besonders hart? Und welchen Unternehmen nützt er trotzdem?",
+    src: [["FXStreet, 27.11.2026", "https://www.fxstreet.com/analysis/japanese-yens-weakness-pushes-tokyo-core-inflation-to-a-16-month-high-for-households-202611271758"],
+          ["NST/Reuters, 11/2026", "https://www.nst.com.my/amp/business/economy/2026/11/1575854/japan-wholesale-inflation-accelerates-keeps-alive-boj-rate-hike"],
+          ["CNBC, 19.10.2026", "https://www.cnbc.com/2026/10/19/takaichi-weak-yen-jgb-yields.html"]] },
+  { tags: ["3.8"], date: "27.11.2026", title: "Ab 30. Dezember: Kein Palmöl von gerodeten Flächen",
+    text: "Ab dem 30. Dezember 2026 gilt die EU-Entwaldungsverordnung für große und mittlere Unternehmen, für kleine Firmen ab Mitte 2027. Wer Palmöl, Kakao, Kaffee oder Soja in der EU verkauft, muss nachweisen, dass dafür nach Ende 2020 kein Wald gerodet wurde. Indonesien baut dafür ein digitales System, mit dem sich der Weg des Palmöls zurückverfolgen lässt. Für beide Länder geht es um viel Geld: 2024 lieferte Malaysia Palmöl für 3,8 Milliarden US-Dollar in die EU, Indonesien für 2,5 Milliarden.",
+    think: "Hilft das Gesetz den Orang-Utans? Und was bedeutet es für einen Kleinbauern auf Borneo?",
+    src: [["AOL/Reuters, 27.11.2026", "https://www.aol.de/articles/us-z%C3%B6lle-bringen-eu-indonesien-143011000.html"],
+          ["Eco-Business", "https://www.eco-business.com/ms/news/eu-delays-deforestation-law-again-as-indonesian-palm-oil-sector-pushes-for-smallholder-exemptions/"],
+          ["Business Today, 22.09.2026", "https://www.businesstoday.com.my/2026/09/22/eudr-framework-finalised-are-malaysian-producers-ready/"]] },
+  { tags: ["3.9"], date: "17.11.2026", title: "ASEAN-Gipfel in Manila: viel unterschrieben, Streit bleibt",
+    text: "Beim 49. ASEAN-Gipfel in Manila haben die elf Mitgliedsstaaten ein gemeinsames Abkommen zur Digitalwirtschaft unterzeichnet, einen Fahrplan für die Chipindustrie beschlossen und die Zusammenarbeit beim Stromnetz verstärkt. Jüngstes Mitglied ist seit Oktober 2025 Timor-Leste. Nicht geschafft: Die Regeln für das umstrittene Südchinesische Meer sind weiter nicht fertig. 2027 übernimmt Singapur den Vorsitz.",
+    think: "Welches Ergebnis spricht für „gemeinsam stärker“, welches dagegen? Nutze deine Antwort aus Station 3.9.",
+    src: [["Manila Bulletin, 17.11.2026", "https://mb.com.ph/2026/11/17/philippines-concludes-2026-asean-chairship-hands-over-leadership-to-singapore"],
+          ["Eurasia Review, 19.11.2026", "https://www.eurasiareview.com/19112026-asean-2026-a-productive-chairmanship-but-the-hard-tests-remain-oped/"],
+          ["Al Jazeera, 26.10.2025", "https://www.aljazeera.com/news/2025/10/26/dream-realised-east-timor-becomes-aseans-11th-member"]] },
+  { tags: ["3.2"], date: "05.11.2026", title: "Philippinen: Wenig Taifune, aber Dürre droht",
+    text: "Der philippinische Wetterdienst PAGASA meldet einen sehr starken El Niño im tropischen Pazifik, der bis Anfang 2027 anhalten soll. Für November und Dezember erwartet PAGASA jeweils nur ein bis zwei Wirbelstürme, normalerweise treffen jedes Jahr rund 20 Taifune das Land. Dafür bringt El Niño deutlich weniger Regen. Anfang 2027 sind Trockenperioden und Dürren in vielen Regionen sehr wahrscheinlich.",
+    think: "Wie kann dieselbe Region in einem Jahr von Stürmen und im nächsten von Dürre bedroht sein?",
+    src: [["Viet Nam News, 11/2026", "https://vietnamnews.vn/world/1803625/very-strong-el-ni-o-now-active-in-tropical-pacific-says-philippine-state-weather-bureau.html"],
+          ["GMA News", "https://www.gmanetwork.com/news/weather/content/1006846/pagasa-up-to-4-tropical-cyclones-may-enter-par-until-end-of-2026/story/"]] },
+  { tags: ["3.3", "3.9"], date: "10/2026", title: "Vietnam wächst um 9 Prozent",
+    text: "Vietnams Wirtschaft ist in den ersten neun Monaten 2026 um rund 9 Prozent gewachsen, im dritten Quartal sogar um knapp 10 Prozent. Die Exporte stiegen auf 434 Milliarden US-Dollar, besonders Smartphones und Elektronik legen zu. Die Kehrseite: Rund 80 Prozent der Exporte stammen von ausländischen Firmen, die im Land produzieren. Vietnam hängt deshalb stark vom Welthandel ab.",
+    think: "Vergleiche mit deinem Arbeitsblatt 3.3: Wird Vietnam ein neuer Tigerstaat?",
+    src: [["The Nation, 10/2026", "https://www.nationthailand.com/news/40071822"],
+          ["VinaCapital, 10/2026 (PDF)", "https://vinacapital.com/wp-content/uploads/2026/10/20261021_VinaCapital_Monthly-Macro-Commentary_Sept-2026.pdf"]] },
+  { tags: ["3.6", "3.5"], date: "09/2026", title: "Toyota plant 400.000 neue Roboter",
+    text: "Toyota schätzt, dass für die Modernisierung seiner Werke, der Konzernfirmen und wichtiger Zulieferer rund 400.000 Roboter nötig sind. Ab 2028 könnte das bis zu 1 Billion Yen pro Jahr kosten, das sind etwa 6,4 Milliarden US-Dollar. Darunter sind neue Maschinen und Ersatz für alte Anlagen, auch menschenähnliche Roboter. Toyota betont, dass es eine Schätzung ist und die Roboter nach und nach eingeführt werden.",
+    think: "Verbinde Station 3.5 und 3.6: Warum setzt gerade ein japanischer Konzern so stark auf Roboter?",
+    src: [["KSL/Reuters, 18.09.2026", "https://www.ksl.com/article/51625620/toyota-estimates-factory-automation-could-cost-64-billion-per-year-from-2028"],
+          ["Motor1", "https://www.motor1.com/news/808869/toyota-factory-robots-they-mean/"]] },
+  { tags: ["3.5"], date: "2026", title: "Japan hat weniger als 120 Millionen Einwohner",
+    text: "Zum ersten Mal seit 42 Jahren leben weniger als 120 Millionen Japanerinnen und Japaner im Land. Die Geburtenrate lag 2025 bei nur 1,14 Kindern pro Frau. Eine Studie der Universität Stanford (August 2026) zeigt: Pflegeheime, die Roboter einsetzen, beschäftigen nicht weniger, sondern rund 28 Prozent mehr Pflegekräfte, weil die Arbeit leichter wird und weniger Personal kündigt.",
+    think: "Ersetzen Roboter Menschen, oder helfen sie, Arbeitsplätze zu halten? Begründe mit der Studie.",
+    src: [["watson.ch", "https://www.watson.ch/international/japan/821704740-japanische-bevoelkerung-faellt-erstmals-seit-42-jahren-unter-120-millionen"],
+          ["Stanford Report, 08/2026", "https://news.stanford.edu/stories/2026/08/care-robots-japan-employment-labor-shortage-research"]] }
+];
+
+const PHOTOS = [
+  { tags: ["3.4"], img: "img/shibuya.jpg", alt: "Menschenmenge auf der Shibuya-Kreuzung in Tokio",
+    cap: "Shibuya-Kreuzung in Tokio. Bei Grün laufen Tausende gleichzeitig los.",
+    task: "Beschreibe, was das Foto über die Bevölkerungsdichte im Raum Tokyo-Yokohama verrät.",
+    credit: ["William J Sisti, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Tokyo_(13001951595).jpg"] },
+  { tags: ["3.2"], img: "img/sinabung.jpg", alt: "Satellitenbild der Aschewolke des Vulkans Sinabung",
+    cap: "Aschewolke des Sinabung auf Sumatra, Satellitenbild vom 2. März 2021.",
+    task: "Erkläre, warum trotzdem viele Menschen am Fuß des Vulkans leben.",
+    credit: ["Pierre Markuse (Copernicus-Daten), CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Mount_Sinabung_Volcano_ash_plume,_North_Sumatra,_Indonesia_-_March_2nd,_2021_(50995750373).jpg"] },
+  { tags: ["3.7"], img: "img/petronas.jpg", alt: "Die Petronas-Zwillingstürme in Kuala Lumpur",
+    cap: "Petronas-Türme in Kuala Lumpur, 1998 bis 2004 die höchsten Gebäude der Welt.",
+    task: "Erläutere, wofür die Türme in Malaysias „Vision 2020“ stehen sollten.",
+    credit: ["DvTor8303, CC0", "https://commons.wikimedia.org/wiki/File:Petronas_Towers_20260320.jpg"] },
+  { tags: ["3.5"], img: "img/robots.jpg", alt: "Sechsachsige Schweißroboter in einer Fabrikhalle",
+    cap: "Schweißroboter des japanischen Herstellers FANUC in einer Fabrik.",
+    task: "Nenne Arbeiten, die solche Roboter übernehmen, und begründe, warum Japan sie so früh eingesetzt hat.",
+    credit: ["Phasmatisnox, CC BY 3.0", "https://commons.wikimedia.org/wiki/File:FANUC_6-axis_welding_robots.jpg"] },
+  { tags: ["3.8"], img: "img/orangutan.jpg", alt: "Borneo-Orang-Utan, Präparat im Museum",
+    cap: "Borneo-Orang-Utan (Präparat im Naturkundemuseum Paris). Lebende Tiere siehst du im Pongoland des Leipziger Zoos.",
+    task: "Erkläre den Zusammenhang zwischen deinem Einkauf und dem Lebensraum dieser Tiere.",
+    credit: ["Unuplusunu, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bornean_orangutan_(Pongo_pygmaeus).jpg"] }
+];
+
+const VIDEOS = [
+  { tags: ["3.2"], who: "Planet Schule", title: "Wie wird in Japan vor Erdbeben gewarnt?",
+    task: "Notiere drei Bausteine des japanischen Warnsystems.",
+    url: "https://planet-schule.de/schwerpunkt/frage-trifft-antwort/wie-wird-in-japan-vor-erdbeben-gewarnt-film-100.html" },
+  { tags: ["3.2"], who: "Planet Wissen", title: "Die Katastrophe von Fukushima",
+    task: "Beschreibe die Kette Erdbeben, Tsunami, Atomunfall in drei Schritten.",
+    url: "https://www.planet-wissen.de/technik/energie/atomenergie/atomkraft-fukushima-100.html" },
+  { tags: ["3.2"], who: "SRF News (Text)", title: "Frühwarnsysteme und Notvorräte: Japans Katastrophenschutz seit 2011",
+    task: "Was hat Japan nach 2011 verändert? Vergleiche mit deiner Zeile auf Arbeitsblatt 3.2.",
+    url: "https://www.srf.ch/news/international/fruehwarnsysteme-und-notvorraete-so-hat-sich-der-katastrophenschutz-in-japan-seit-2011-veraendert" },
+  { tags: ["3.8"], who: "funk / ZDF", title: "Ölpalme verdrängt Regenwald (Jäger & Sammler)",
+    task: "Sammle Argumente für und gegen Palmöl in einer Tabelle.",
+    url: "https://www.zdf.de/video/reportagen/funk-collection-funk-912-526/funk-oelpalme-verdraengt-regenwald---jaeger--sammler-100" },
+  { tags: ["3.8"], who: "SRF school", title: "Was ist Palmöl und warum ist es problematisch?",
+    task: "Erkläre, warum ein Verzicht auf Palmöl nicht automatisch die beste Lösung ist.",
+    url: "https://www.srf.ch/sendungen/school/wirtschaft-politik/wirtschaft-politik-was-ist-palmoel-und-warum-ist-es-problematisch" },
+  { tags: ["3.8"], who: "ZDF logo!", title: "logo! vom 27. Mai 2026: Weniger Regenwald-Abholzung",
+    task: "Welche Gründe werden genannt, warum weniger Wald abgeholzt wurde?",
+    url: "https://www.zdf.de/video/magazine/logo-154/logo-vom-mittwoch-27-mai-2026-102" }
+];
+
+const QUIZ = [
+  { q: "Welche Stärke hatte das Erdbeben in Kumamoto am 19. November 2026?", o: ["3,1", "5,7", "8,9"], a: 1,
+    fb: "Stärke 5,7. Zwei Menschen wurden leicht verletzt, einen Tsunami gab es nicht." },
+  { q: "Um wie viel Prozent stiegen Malaysias genehmigte Investitionen von Januar bis September 2026?", o: ["rund 2 %", "rund 21 %", "rund 70 %"], a: 1,
+    fb: "20,7 Prozent, auf 350,4 Milliarden Ringgit." },
+  { q: "Warum darf der Ausbau des Flughafens Leipzig/Halle vorerst nicht umgesetzt werden?", o: ["wegen zu viel Fluglärm", "wegen Mängeln bei der Naturschutzprüfung", "weil DHL Leipzig verlässt"], a: 1,
+    fb: "Die Klagen zu Lärm und Klima scheiterten größtenteils, beim Naturschutz fand das Gericht Mängel." },
+  { q: "Wie viele Roboter braucht Toyota nach eigener Schätzung für die Modernisierung seiner Werke und Zulieferer?", o: ["rund 4.000", "rund 40.000", "rund 400.000"], a: 2,
+    fb: "Rund 400.000. Ab 2028 könnte das bis zu 1 Billion Yen pro Jahr kosten." },
+  { q: "Wie viele Mitgliedsstaaten hat die ASEAN seit dem Beitritt von Timor-Leste?", o: ["10", "11", "12"], a: 1,
+    fb: "Elf. Timor-Leste ist seit Oktober 2025 dabei." },
+  { q: "Ab wann gilt die EU-Entwaldungsverordnung für große Unternehmen?", o: ["30. Dezember 2026", "1. Januar 2030", "seit 2020"], a: 0,
+    fb: "Ab 30. Dezember 2026. Stichtag für Rodungen ist Ende 2020." }
+];
+
+let current = "alle";
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tagLabel = t => (STATIONS.find(s => s[0] === t) || [t, t])[1];
+const tagsHtml = tags => tags.map(t => `<span class="tag">${esc(tagLabel(t))}</span>`).join("");
+const show = tags => current === "alle" || tags.includes(current);
+
+function render() {
+  const n = document.getElementById("news");
+  const visible = NEWS.filter(x => show(x.tags));
+  n.innerHTML = visible.map(x => `
+    <article class="news">
+      <div class="meta">${tagsHtml(x.tags)}<span>${esc(x.date)}</span></div>
+      <h3>${esc(x.title)}</h3>
+      <p>${esc(x.text)}</p>
+      <p class="think"><span>Denk weiter</span>${esc(x.think)}</p>
+      <p class="src">Quelle: ${x.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(" · ")}</p>
+    </article>`).join("");
+  document.getElementById("news-empty").classList.toggle("hide", visible.length > 0);
+
+  document.getElementById("photos").innerHTML = PHOTOS.filter(x => show(x.tags)).map(x => `
+    <figure>
+      <img src="${x.img}" alt="${esc(x.alt)}" loading="lazy">
+      <figcaption>
+        <div class="meta">${tagsHtml(x.tags)}</div>
+        <span>${esc(x.cap)}</span>
+        <span class="think"><span>Bildauftrag</span>${esc(x.task)}</span>
+        <span class="credit">Foto: <a href="${x.credit[1]}" target="_blank" rel="noopener">${esc(x.credit[0])}</a></span>
+      </figcaption>
+    </figure>`).join("") || `<p class="empty">Zu dieser Station gibt es gerade kein Foto.</p>`;
+
+  document.getElementById("videolist").innerHTML = VIDEOS.filter(x => show(x.tags)).map(x => `
+    <div class="video">
+      <div class="who">${esc(x.who)}<br>${tagsHtml(x.tags)}</div>
+      <div><h3><a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a></h3><p>Auftrag: ${esc(x.task)}</p></div>
+    </div>`).join("") || `<p class="empty">Zu dieser Station gibt es gerade kein Video.</p>`;
+}
+
+function buildFilter() {
+  const f = document.getElementById("filter");
+  f.innerHTML = STATIONS.map(([k, l]) =>
+    `<button class="chip" type="button" id="chip-${k.replace(".", "-")}" data-k="${k}" aria-pressed="${k === current}">${esc(l)}</button>`).join("");
+  f.addEventListener("click", e => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    current = b.dataset.k;
+    f.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.k === current));
+    try { localStorage.setItem("asien-filter", current); } catch (_) {}
+    render();
+  });
+}
+
+function buildQuiz() {
+  const box = document.getElementById("quizbox");
+  let answered = 0, right = 0;
+  box.innerHTML = QUIZ.map((x, i) => `
+    <div class="q" data-i="${i}">
+      <p>${i + 1}. ${esc(x.q)}</p>
+      <div class="opts">${x.o.map((o, j) => `<button class="opt" type="button" id="q${i}o${j}" data-j="${j}">${esc(o)}</button>`).join("")}</div>
+      <p class="fb" aria-live="polite"></p>
+    </div>`).join("") + `<p class="score" id="score">0 von ${QUIZ.length} richtig</p><button class="reset" type="button" id="quiz-reset">Quiz neu starten</button>`;
+  box.addEventListener("click", e => {
+    if (e.target.id === "quiz-reset") { buildQuiz(); return; }
+    const b = e.target.closest(".opt");
+    if (!b) return;
+    const q = b.closest(".q");
+    if (q.dataset.done) return;
+    const x = QUIZ[+q.dataset.i];
+    const j = +b.dataset.j;
+    q.dataset.done = "1";
+    answered++;
+    q.querySelectorAll(".opt")[x.a].classList.add("right");
+    if (j === x.a) right++; else b.classList.add("wrong");
+    q.querySelector(".fb").textContent = (j === x.a ? "Richtig. " : "Leider nicht. ") + x.fb;
+    document.getElementById("score").textContent = `${right} von ${QUIZ.length} richtig` + (answered === QUIZ.length ? (right >= 5 ? ", stark!" : ", lies die passenden Meldungen noch einmal.") : "");
+  });
+}
+
+try { const s = localStorage.getItem("asien-filter"); if (s && STATIONS.some(x => x[0] === s)) current = s; } catch (_) {}
+buildFilter();
+render();
+buildQuiz();
+document.getElementById("credits").innerHTML = PHOTOS.map(p =>
+  `<li>${esc(p.cap.split(".")[0])}: <a href="${p.credit[1]}" target="_blank" rel="noopener">${esc(p.credit[0])}</a></li>`).join("");
+</script>
+<script>
+/* Karte: Natural Earth 1:50 Mio. (gemeinfrei), vereinfacht mit ZZ_Build/build_karte.py */
+window.ASIEN_KARTE = {"w":658,"h":630,"lon0":86.0,"lat1":50.0,"k":0.939693,"s":10.0,"c":[{"n":"Vietnam","r":[[170,396,170,399,169,400,169,398,168,396,169,396],[206,285,205,285,201,287,201,289,199,291,198,290,196,290,194,290,195,293,193,295,193,296,193,297,189,300,188,301,186,304,186,307,184,310,187,315,193,321,192,323,191,323,193,323,195,326,198,329,199,331,202,334,205,337,207,337,209,339,209,340,212,344,214,346,217,353,217,354,219,361,219,362,218,361,219,367,220,370,220,374,219,372,218,374,219,376,218,376,219,380,218,381,218,380,218,381,218,383,217,384,216,387,214,387,209,391,208,391,207,393,205,393,200,396,198,395,197,393,197,396,196,396,195,395,194,395,195,396,195,397,192,397,195,398,195,399,194,401,189,398,193,403,193,404,192,404,191,404,186,400,189,404,190,405,190,406,183,409,182,412,180,414,176,414,178,413,177,412,177,404,178,402,179,401,179,400,177,398,175,398,173,396,174,395,177,395,179,393,179,391,181,392,182,390,186,390,187,391,189,392,189,390,187,387,187,384,188,382,192,383,192,381,195,380,195,379,197,379,199,377,200,377,201,377,202,376,203,375,202,370,203,366,200,359,201,356,202,354,202,350,203,347,203,346,200,344,199,342,201,340,197,336,196,335,195,335,194,335,193,333,193,330,185,323,183,318,182,318,180,316,179,315,180,313,176,312,168,307,170,305,169,303,175,304,178,300,177,298,176,298,175,296,173,296,175,294,170,291,166,293,161,291,158,287,159,283,158,282,157,283,156,281,152,276,155,272,158,274,160,276,161,275,163,272,164,274,166,272,169,275,170,272,171,272,173,273,174,272,176,272,177,271,177,269,181,267,183,268,184,269,186,271,189,270,191,271,193,271,195,272,193,275,193,277,194,278,194,280,197,281,198,282,200,283,201,284,204,283],[203,288,201,289,202,288,202,287]]},{"n":"Guam","r":[[552,367,551,367,551,366,553,364,554,364,552,366]]},{"n":"Osttimor","r":[[367,595,366,592,367,592,368,590,367,590,366,591,366,589,368,586,374,585,382,585,385,583,387,584,388,584,386,586,379,590,370,593],[357,593,361,592,360,594,358,594]]},{"n":"Thailand","r":[[154,380,153,380,153,379],[117,421,117,422,116,422,115,421,116,419,116,418,117,419],[133,297,133,298,135,296,136,298,137,299,135,302,136,304,139,305,141,304,143,305,143,307,144,310,143,314,141,316,142,317,142,319,140,324,141,325,143,325,147,321,148,320,150,319,151,318,156,320,157,322,158,321,160,320,161,318,162,317,162,316,164,316,167,317,169,317,173,323,176,325,177,327,176,331,176,334,177,335,179,338,182,340,182,342,185,343,184,345,183,347,184,351,183,355,179,358,179,357,178,356,176,356,169,356,165,356,162,357,159,359,157,362,155,363,155,364,153,365,153,367,155,370,155,373,157,376,157,377,157,379,159,383,156,378,155,379,154,377,153,376,153,377,151,375,149,374,148,373,145,374,140,373,141,366,137,364,137,365,134,365,132,366,131,368,132,370,131,373,131,378,128,385,127,391,124,397,124,403,125,406,125,407,126,408,129,407,130,407,131,414,133,416,133,415,134,416,134,417,136,426,137,428,136,427,135,425,134,424,135,423,134,422,133,423,133,424,136,428,137,428,141,431,144,431,146,431,148,435,151,438,149,442,147,442,146,441,143,442,142,444,141,442,142,440,141,438,140,438,139,435,137,436,135,435,134,433,133,433,133,436,130,433,129,431,129,429,127,428,128,426,126,426,125,424,124,423,123,423,123,421,120,419,119,417,118,417,117,417,117,418,116,418,115,416,115,412,116,407,120,396,120,393,124,389,128,382,127,378,126,375,124,373,123,370,124,368,123,363,122,360,118,356,115,352,115,350,115,348,118,346,118,339,120,338,121,336,119,337,117,333,117,330,110,322,110,321,109,317,108,316,107,315,108,315,110,314,110,311,111,309,111,305,113,303,116,303,121,302,123,299,125,299,127,299,126,296,129,297,131,296],[132,404,132,405,131,406,131,405,131,404]]},{"n":"Taiwan","r":[[329,274,328,276,327,281,326,280,325,276,322,275,320,269,321,263,325,255,327,253,329,250,332,248,334,247,337,249,338,250,337,252,337,255,335,259,333,268,332,270]]},{"n":"Südkorea","r":[[382,122,382,121,386,117,395,117,396,116,398,114,400,118,407,127,409,133,408,137,408,139,408,140,409,139,408,145,406,148,404,149,399,149,399,150,399,151,396,151,395,150,392,150,391,151,392,152,392,153,391,153,390,152,389,152,389,153,390,154,388,155,387,155,388,153,388,152,386,154,384,156,383,155,381,157,380,155,378,153,379,153,381,153,380,152,381,152,380,152,379,148,381,145,382,144,380,144,383,142,383,141,382,141,382,140,381,138,381,135,380,133,378,133,377,132,378,131,380,130,383,131,384,132,385,131,384,130,383,128,383,127,382,126,382,124,381,123],[402,152,401,153,400,152,399,151,400,151,401,150],[395,152,395,153,394,152,393,153,393,152,393,151,394,151,395,151],[378,156,377,156,378,155,379,155],[381,123,381,124,380,124,379,122,380,122],[377,153,376,152,376,151,377,151,377,152],[379,168,378,168,377,167,378,166,379,165,382,165,384,165,385,166,384,167,381,168]]},{"n":"Salomonen","r":[[664,579,663,577,663,576,665,577],[669,581,668,581,667,580,667,579,668,579,669,579],[656,571,655,571,655,570,657,570],[672,573,672,574,671,574,670,573,668,573,662,568,662,566,663,566,667,569,669,572]]},{"n":"Singapur","r":[[169,487,167,487,166,487,166,486,167,486,169,486]]},{"n":"Russland","r":[[420,77,418,75,419,74,417,73,419,72,424,71,425,66,425,65,424,63,425,59,423,52,427,50,429,48,431,47,432,48,441,50,443,49,443,47,443,45,446,44,446,41,448,40,448,39,450,38,450,36,450,35,451,33,452,30,453,29,453,27,454,26,456,25,458,23,456,20,457,18,457,17,454,16,450,17,446,19,443,19,439,21,437,23,423,23,422,22,420,20,420,19,421,17,419,14,419,12,419,11,415,11,409,6,405,6,402,5,401,4,395,4,392,3,390,2,390,0,391,-2,388,-4,388,-7,385,-11,383,-15,383,-16,382,-17,381,-19,379,-24,378,-25,376,-26,376,-27,375,-29,373,-29,373,-30,324,-30,320,-27,320,-26,321,-26,323,-26,326,-26,326,-25,326,-23,326,-22,327,-21,326,-20,320,-16,317,-11,315,-9,314,-7,312,-4,313,-4,313,-3,313,-1,305,2,300,5,294,4,284,0,279,1,277,1,270,-2,266,-3,259,0,255,2,254,4,252,5,249,5,245,6,238,6,232,9,230,8,227,8,218,7,212,7,206,3,206,1,200,0,195,-3,190,-3,182,-5,174,-3,171,-2,166,-1,157,-4,155,-5,154,-5,153,-6,153,-7,152,-8,152,-13,151,-14,146,-15,145,-15,136,-17,131,-18,129,-19,126,-19,121,-21,119,-18,116,-17,115,-15,113,-14,112,-13,111,-11,111,-10,112,-9,113,-6,115,-5,115,-3,113,0,109,1,107,3,105,3,103,1,97,1,95,0,93,0,92,0,89,1,86,1,84,0,81,0,79,-2,78,-6,67,-6,65,-8,64,-8,63,-7,62,-7,60,-9,58,-7,55,-7,51,-5,47,-4,44,-2,38,-1,37,0,34,1,34,3,32,4,30,4,29,5,28,5,27,5,27,6,25,5,21,5,20,7,19,8,12,9,12,8,9,7,8,5,6,4,7,3,6,2,2,5,-7,4,-9,1,-9,-1,-13,-2,-16,-2,-16,-3,-17,-5,-19,-8,-25,-10,-27,-10,-28,-9,-28,-30,685,-30,684,-29,683,-30,681,-30,682,-29,681,-26,681,-24,678,-18,665,-10,664,-12,663,-14,662,-19,661,-25,659,-27,659,-30,516,-30,519,-28,519,-26,518,-24,521,-22,520,-21,520,-19,516,-16,514,-12,514,-11,512,-8,512,-5,512,-1,513,-1,512,1,512,4,510,9,511,10,510,12,508,16,502,21,498,26,494,29,492,33,492,35,491,35,490,37,486,42,477,48,472,53,471,55,469,56,465,60,465,62,462,65,458,67,448,72,443,73,442,73,442,72,440,72,439,71,435,71,435,67,433,69,431,69,432,67,430,68,424,74,420,73,421,75],[539,-30,539,-26,537,-23,537,-19,539,-16,540,-15,543,-3,545,1,548,8,549,9,551,11,552,14,550,11,545,7,539,7,537,8,536,9,532,19,531,23,533,25,535,27,538,32,539,32,540,32,541,36,540,38,540,40,539,35,538,34,534,34,532,33,530,34,528,39,527,41,526,39,525,35,525,33,527,29,526,24,528,20,527,17,525,12,526,9,528,4,528,-2,527,-6,528,-10,528,-12,526,-15,524,-17,524,-18,523,-19,523,-23,524,-26,525,-30],[647,7,646,7,645,7,645,6,647,4,647,5],[662,-7,660,-7,660,-8,661,-9,662,-8],[657,-3,656,-2,653,-1,652,0,651,-1,650,-3,651,-3,652,-4,655,-4,657,-7,659,-8,659,-6],[640,12,639,13,639,12,640,11,641,11],[654,-8,653,-9,654,-9],[620,31,618,32,618,31,619,31,622,29,623,29],[598,44,596,44,598,42,605,38,607,38],[588,47,585,48,582,50,579,50,579,52,575,54,572,56,573,54,575,53,575,52,578,49,582,48,582,46,583,47,586,47,588,45,590,45,590,46],[571,63,570,63,570,62,572,62],[566,55,567,56,569,56,565,58,563,59,562,61,560,62,560,63,559,63,559,61,561,59,565,55]]},{"n":"Philippinen","r":[[330,314,337,317,339,317,340,315,341,315,341,317,340,319,340,323,341,326,342,327,342,328,343,329,340,338,336,339,334,341,334,342,335,343,333,347,335,353,335,354,336,358,337,360,340,361,341,360,340,359,343,357,344,357,347,358,348,360,348,362,349,362,350,363,350,362,350,360,351,359,352,360,355,362,356,362,355,363,353,363,353,364,355,367,355,369,358,370,358,372,358,374,356,373,357,371,355,371,351,370,350,368,349,366,346,364,343,361,343,363,345,366,345,367,344,368,342,365,339,362,336,361,334,362,333,363,332,364,330,363,328,362,327,361,326,361,325,362,325,358,328,355,328,354,325,351,325,352,325,355,324,355,322,352,320,351,319,346,318,342,317,340,317,337,318,337,321,340,323,339,322,334,323,330,324,326,323,324,325,315,327,314],[294,416,293,416,293,415,295,413,300,408,302,407,310,396,312,395,313,393,313,392,315,387,315,389,315,390,317,395,316,396,314,397,312,399,308,401,308,402,305,407,302,409,301,411],[343,384,344,384,346,384,347,385,347,386,349,385,349,387,348,389,346,390,346,392,343,393,340,394,339,395,338,396,338,395,339,383,337,382,338,381,339,381],[349,409,348,409,346,407,344,406,342,403,342,402,343,400,345,400,346,399,346,395,347,393,347,392,348,391,350,390,352,391,353,392,349,401,349,404,351,407],[362,387,363,387,365,386,366,386,367,388,367,392,368,394,369,397,368,397,368,398,366,396,367,399,367,400,364,398,364,396,365,393,364,391,363,390,361,391,360,385,361,385],[369,375,369,376,369,377,372,378,371,380,371,384,372,387,372,388,373,388,374,389,372,389,371,389,369,389,367,387,366,384,366,382,365,382,363,380,361,378,360,374,362,375,368,374],[326,365,329,365,330,366,331,366,334,369,333,371,334,374,333,377,332,377,331,378,330,378,329,376,328,374,327,373,326,369,324,367,324,366,323,366,323,365],[376,407,377,407,378,407,378,409,379,410,379,412,377,414,379,415,379,417,380,418,380,422,381,423,381,428,380,430,378,431,378,433,378,437,376,432,374,427,373,427,370,433,372,435,373,438,373,440,371,443,370,444,369,444,369,439,366,441,359,438,358,436,357,431,358,429,359,427,359,426,357,423,354,422,353,422,352,422,351,426,349,425,349,423,348,425,346,425,346,423,344,422,343,424,340,431,339,431,337,429,338,428,339,426,340,422,341,420,347,418,348,418,348,416,351,414,352,413,354,414,356,416,356,418,355,419,359,418,361,414,363,415,364,414,364,411,365,410,368,411,368,410,371,410,371,409,370,403,371,402,375,405],[351,406,351,405,351,400,354,395,357,387,358,394,357,396,354,399,352,404],[338,311,337,312,337,311,338,310],[334,306,334,307,332,306,333,306],[330,439,331,440,333,440,332,441,331,441,328,441,328,440,329,439],[292,421,292,422,291,421,291,420,292,419],[319,395,318,395,317,394,318,394,319,394,320,394],[320,378,321,378,322,378,323,379,322,380,320,380,319,379,318,378,319,377],[320,383,319,383,318,380,319,380,320,381],[344,395,343,396,343,395,343,394,344,393,345,393],[363,402,360,404,356,404,355,402,356,401,359,399,360,398,363,400],[322,447,321,448,318,449,321,447],[339,436,338,436,336,434,337,433,339,433,341,434],[376,402,376,401,377,399,377,401,377,402],[373,401,371,399,371,397,372,396,373,396,373,398],[322,362,322,363,320,362],[337,365,338,365,339,365,339,366,339,368,338,368,337,367,337,364],[339,376,338,379,338,377,338,376,338,374,340,373],[344,377,342,376,343,375,344,375,345,376],[350,371,351,373,347,369,348,369],[355,375,355,376,353,374,354,373,354,374],[354,377,356,378,357,380,358,382,355,380,352,378,349,381,350,376,350,374,353,376],[360,364,359,364,359,365,358,364,359,360,359,359,361,361,361,363],[339,350,338,351,338,352,338,353,337,353,338,353,337,350],[369,400,369,401,368,399,368,398,369,399],[374,430,374,431,373,429,373,428,374,429],[363,385,361,385,360,383,361,383,362,384],[365,409,364,409,363,409,363,408,364,408],[318,385,318,386,317,386,317,385],[354,408,354,409,353,409,352,408,354,407]]},{"n":"Papua-Neuguinea","r":[[629,548,627,546,627,545,626,541,623,536,619,534,611,528,608,527,609,527,609,526,613,529,615,529,618,532,621,533,630,541,631,544],[619,543,620,543,621,542,624,543,624,545,624,547,623,548,623,550,620,550,620,551,622,554,621,555,619,556,616,556,615,557,613,559,609,561,606,563,598,563,596,561,593,561,589,559,586,558,586,557,586,555,587,555,592,555,595,556,600,555,601,554,602,551,602,550,603,551,602,552,602,553,603,555,606,555,608,555,610,554,612,551,614,550,617,549,617,546,616,543,616,542,618,542],[517,591,517,569,516,567,517,563,517,526,518,526,531,532,540,534,546,538,550,538,555,543,558,544,562,548,562,552,561,554,568,556,574,559,577,560,579,561,581,563,581,567,580,567,574,567,573,568,575,574,580,579,584,581,585,586,587,587,588,591,590,591,594,590,594,592,594,594,594,595,596,596,601,597,599,598,599,599,601,600,605,602,608,603,609,602,607,603,606,603,605,603,606,604,607,605,606,606,604,607,602,606,599,604,591,603,589,602,587,602,580,601,578,599,577,597,573,594,573,592,573,591,572,591,570,590,564,581,561,580,554,578,553,577,553,576,550,576,549,577,546,578,544,577,542,575,544,579,544,580,543,580,540,580,541,582,537,583,533,583,531,583,530,583,529,582,528,582,529,582,531,584,534,583,537,585,539,588,539,590,532,593,528,592,523,592,521,592,518,592],[583,558,581,557,581,556,581,555,583,556],[564,547,563,547,563,546,564,546],[626,531,626,532,625,531,626,530],[599,516,598,516,597,515,597,514,598,514,599,514],[612,600,613,599,614,600,613,602,610,601,610,600,609,597,611,599],[605,595,604,595,602,594,603,592,604,593],[612,587,612,588,611,587,612,586,611,585,612,584],[642,614,641,614,640,614,639,614,640,614,640,613],[541,585,539,584,541,584],[575,554,573,553,574,552,575,553,575,554],[574,520,577,520,577,521,576,521,575,522,573,522,571,521,569,522,569,520,572,519],[606,527,603,527,601,525,602,524,604,524,605,525],[606,593,608,594,609,594,610,595,610,597,609,597,606,596,606,595,606,594],[626,590,628,590,629,591,630,591,629,592,627,592,626,591,625,590],[635,615,637,616,635,616,633,616,633,615,632,615,633,615,632,614,632,613],[541,586,541,587,540,586,538,585,538,584,540,585],[657,567,657,568,655,569,653,568,652,567,650,565,650,563,648,562,646,560,646,557,646,554,648,555,653,561,656,564],[645,554,644,551,645,550,645,551,646,552]]},{"n":"Palau","r":[[457,426,456,426,457,424,457,423]]},{"n":"Nordkorea","r":[[398,114,396,116,395,117,386,117,382,121,382,122,379,121,377,123,376,121,375,121,374,120,371,123,370,123,369,122,366,121,369,119,368,119,364,119,365,118,365,117,367,114,369,113,372,113,368,112,368,111,370,107,370,105,367,104,364,102,364,103,363,104,362,102,360,101,361,99,365,95,370,93,373,91,376,91,380,86,382,84,383,83,384,82,386,83,387,85,392,86,395,86,396,86,397,84,395,81,395,80,403,80,406,78,407,76,408,76,409,76,411,76,411,72,413,70,416,71,416,73,418,74,420,77,418,77,416,78,411,83,411,84,411,87,411,91,407,93,405,95,401,97,399,99,398,100,394,100,393,101,391,102,390,103,390,105,390,106,389,106,389,108,393,109]]},{"n":"Nepal","r":[[20,221,20,223,19,229,20,233,19,236,17,236,13,236,12,236,10,236,10,234,7,236,0,234,-2,234,-3,232,-4,232,-7,232,-8,231,-12,230,-13,227,-18,225,-20,226,-23,225,-25,226,-28,226,-28,225,-28,204,-26,204,-23,208,-19,207,-18,208,-17,211,-11,214,-8,214,-9,216,-8,217,-3,217,0,221,1,221,1,219,4,221,5,220,5,219,6,219,11,222,15,222,17,221]]},{"n":"Mongolei","r":[[17,8,20,7,21,5,25,5,27,6,27,5,28,5,29,5,30,4,32,4,34,3,34,1,37,0,38,-1,44,-2,47,-4,51,-5,55,-7,58,-7,60,-9,62,-7,63,-7,64,-8,65,-8,67,-6,78,-6,79,-2,81,0,84,0,86,1,89,1,92,0,93,0,95,0,97,1,103,1,105,3,107,3,109,1,113,0,115,-3,115,-5,113,-6,112,-9,111,-10,111,-11,112,-13,113,-14,115,-15,116,-17,119,-18,121,-21,126,-19,129,-19,131,-18,136,-17,145,-15,146,-15,151,-14,152,-13,152,-8,153,-7,153,-6,157,-4,161,-3,163,-2,166,-1,170,-2,174,-3,182,-5,190,-3,195,-3,200,0,206,1,206,3,212,7,218,7,227,8,230,8,232,9,238,6,245,6,249,5,252,5,254,4,255,2,259,0,266,-3,270,-2,277,1,279,1,283,0,285,0,288,2,282,12,280,14,280,18,277,19,278,21,281,23,284,21,287,22,290,21,295,23,299,20,302,20,305,20,308,22,311,23,312,25,317,29,319,31,318,33,317,34,313,34,309,32,307,33,304,33,301,33,298,35,295,34,294,36,290,36,287,37,284,41,284,42,284,43,279,45,274,46,268,46,267,48,264,50,259,53,251,51,248,49,243,49,241,52,239,56,241,59,243,61,244,62,244,63,242,63,240,65,235,67,229,72,219,76,208,76,195,77,180,83,178,84,174,83,174,81,166,82,160,80,152,78,150,78,147,75,146,75,131,73,127,74,105,72,98,73,97,71,93,67,90,60,88,60,88,57,85,57,82,56,77,54,75,53,72,51,71,51,64,50,60,50,52,49,47,48,46,48,44,45,44,43,47,40,46,37,47,34,46,30,44,30,42,27,41,23,39,23,38,21,36,22,33,20,29,20,24,18,24,16,19,14,19,13,17,12,16,11,18,10]]},{"n":"Malaysia","r":[[133,436,133,433,134,433,135,435,137,436,139,435,140,438,141,438,142,440,141,442,142,444,143,442,146,441,147,442,149,442,151,438,154,438,155,441,161,446,164,451,164,456,163,462,164,465,164,467,164,471,164,472,167,474,171,483,172,485,172,486,171,486,169,484,169,485,166,486,164,487,163,485,157,481,156,480,152,478,148,474,146,473,144,471,144,470,144,467,138,460,139,460,137,456,137,453,135,444,135,440],[297,458,292,457,287,456,286,457,284,456,282,457,280,457,279,458,278,461,278,466,277,470,275,470,273,472,273,474,274,475,271,477,270,478,271,480,271,481,270,481,268,485,267,485,262,486,260,488,259,487,254,486,253,484,249,484,246,486,245,489,244,489,242,490,236,489,230,491,228,490,222,484,222,482,221,481,222,480,223,481,224,482,227,483,229,483,232,485,234,485,236,486,237,486,235,485,235,484,236,483,237,479,237,478,237,476,238,476,239,476,239,474,240,473,242,471,254,468,262,458,263,455,264,454,265,455,266,457,267,457,268,460,269,460,270,458,271,456,270,453,273,451,274,456,276,456,275,452,274,451,276,451,278,449,278,448,277,447,276,446,278,444,278,445,279,445,281,444,282,441,283,439,287,435,289,430,290,430,290,432,289,434,290,433,293,430,294,431,294,433,297,435,298,437,297,438,297,440,296,441,299,441,301,439,302,441,300,442,300,443,303,442,304,442,306,443,306,444,310,446,312,446,313,446,312,448,311,449,307,450,304,450,303,450,302,452,306,455,306,456,301,457,298,457],[134,447,133,447,134,445,135,446],[130,435,131,436,130,437,129,437,128,436],[293,428,292,429,292,427,293,427,294,426,294,428],[239,476,238,476,238,473,238,472],[300,458,297,458,298,457]]},{"n":"Laos","r":[[152,276,156,281,157,283,158,282,159,283,158,287,161,291,166,293,170,291,175,294,173,296,175,296,176,298,177,298,178,300,175,304,169,303,170,305,168,307,176,312,180,313,179,315,180,316,182,318,183,318,185,323,193,330,193,333,194,335,195,335,196,335,197,336,201,340,199,342,200,344,203,346,203,347,202,350,202,353,201,354,200,354,198,356,196,357,193,354,191,355,190,355,189,356,188,357,189,360,189,361,187,361,185,359,184,358,182,359,180,357,182,356,183,354,184,351,183,347,184,345,185,343,182,342,182,340,179,338,177,335,176,334,176,331,177,327,176,325,173,323,169,317,167,317,164,316,162,316,162,317,161,318,160,320,158,321,157,322,156,320,151,318,150,319,148,320,147,321,143,325,142,325,140,324,142,319,142,317,141,316,143,314,144,310,143,307,143,305,141,304,137,305,136,304,135,302,137,299,135,296,133,297,133,294,135,292,137,291,136,291,137,290,138,287,142,285,142,284,143,285,143,286,143,288,146,288,148,288,148,287,148,282,147,280,146,277,148,275,149,276,151,276]]},{"n":"Kasachstan","r":[[-28,-9,-27,-10,-25,-10,-19,-8,-17,-5,-16,-3,-16,-2,-13,-2,-9,-1,-9,1,-7,4,2,5,6,2,7,3,6,4,8,5,9,7,12,8,12,9,10,9,8,10,7,11,7,13,5,15,-2,16,-4,21,-3,27,-5,29,-7,30,-11,32,-13,30,-20,30,-27,28,-28,28,-28,30]]},{"n":"Japan","r":[[445,138,444,138,444,137],[492,122,491,122,492,120,491,120,492,118,493,117,493,119,494,119,493,121],[460,157,459,158,457,158,457,157,459,155,460,155,460,156],[419,197,418,197,417,196,418,195,420,196],[422,196,423,192,424,192,423,194],[414,178,413,178,414,177,413,177,414,175,415,175,415,177],[407,159,406,159,406,157,407,157],[408,156,408,157,407,156,407,154,408,153,409,155],[401,172,403,172,403,173,402,174,401,174],[417,176,416,175,417,175,418,175],[518,47,517,47,517,46,517,45,517,46],[520,49,518,48,519,48,520,48],[503,79,502,79,502,78,503,78],[405,172,404,170,405,169,406,170],[409,168,408,168,408,167,409,166],[435,161,436,161,436,162,434,161],[543,59,546,59,550,61,552,61,553,60,558,57,556,61,556,63,558,67,559,67,561,66,562,66,559,68,558,68,554,70,551,71,547,70,545,71,541,74,540,76,538,80,531,77,525,74,521,75,517,77,514,74,512,74,511,76,511,77,512,79,514,79,518,82,516,83,514,82,511,85,508,86,507,84,508,81,508,79,506,77,506,76,506,74,509,73,511,70,512,70,511,68,511,67,512,67,515,68,518,68,520,68,520,67,521,64,523,60,523,57,524,55,524,53,524,51,522,48,523,46,526,45,535,53],[425,164,426,164,428,163,429,164,430,165,428,167,431,167,431,169,432,170,431,170,432,171,429,175,427,181,427,183,426,186,424,186,423,186,424,187,420,190,421,187,420,184,421,184,421,183,420,183,419,184,419,186,420,187,419,188,415,187,415,186,416,185,416,184,415,182,415,181,415,179,417,178,419,174,418,173,419,173,419,172,417,169,416,168,415,169,415,171,417,171,417,173,416,173,414,172,411,174,412,173,411,171,410,169,412,171,413,171,412,170,410,168,410,167,412,167,412,166,417,164,418,162,420,161,422,161,423,163],[454,157,457,158,457,162,458,162,455,164,453,166,453,168,451,166,448,165,444,166,443,169,442,170,441,172,440,172,438,172,439,171,437,171,437,170,436,169,437,167,436,167,436,166,433,167,438,163,440,160,441,159,443,161,447,160,448,159,447,158,448,158,451,157,452,156],[519,86,521,86,521,89,521,93,521,94,524,97,526,102,526,106,525,109,523,110,522,112,521,116,518,117,516,119,516,121,517,125,517,129,517,130,514,133,513,138,513,139,516,143,513,143,512,145,511,148,508,150,507,151,506,151,506,150,506,147,508,144,507,143,506,143,505,145,504,146,505,147,504,149,502,147,500,147,499,148,499,152,498,153,497,154,496,153,496,150,497,150,495,149,494,149,490,154,484,153,480,154,482,153,482,152,480,152,479,152,479,153,478,153,478,150,477,149,476,150,475,153,478,156,478,157,473,158,469,164,467,165,465,164,462,160,461,157,464,155,464,154,464,153,461,154,458,152,457,152,453,153,451,155,446,156,443,157,442,157,440,157,438,158,436,156,435,157,434,158,434,162,430,159,425,161,424,160,422,160,422,157,426,156,435,150,439,146,441,145,444,144,445,145,451,145,462,143,463,143,463,144,464,145,467,145,468,145,471,142,470,140,470,139,476,133,477,130,477,128,478,126,482,125,482,126,478,129,479,130,479,132,482,132,484,130,492,128,495,125,497,122,501,119,503,115,506,111,507,108,508,106,508,104,507,101,505,101,507,100,508,97,507,95,507,93,510,92,511,90,510,88,511,88,513,88,514,91,514,92,516,91,518,91,519,90,519,88,515,89,515,87,516,85],[360,255,359,257,358,256,358,255,359,255,360,254],[356,257,354,257,355,257,355,256,356,256],[371,253,369,253,369,251],[397,233,393,236,394,237,393,237,393,238,392,239,391,239,391,238,392,236,394,234,394,233,396,233,397,231,398,232],[404,223,403,223,403,221,404,221],[408,218,408,219,406,218,409,215,411,215,411,216,408,217]]},{"n":"Indonesien","r":[[108,485,112,490,112,494,111,494,110,494,109,492,107,491,106,488,104,486,106,486,107,485],[124,518,123,518,121,517,118,512,119,510,121,509,122,511,125,516,125,517],[288,586,287,588,287,589,285,589,282,589,281,588,281,587,282,588,283,587,282,584,286,582,289,583],[277,582,279,584,276,586,275,588,273,588,274,587,272,585,268,583,268,581,272,582,274,581],[188,517,189,519,190,522,191,525,196,526,195,527,194,529,194,531,188,528,187,526,187,525,186,523,186,522,185,521,184,521,181,521,180,520,182,518,182,516,184,515,185,517,186,517,185,515,186,515,188,515],[349,546,350,548,349,547,348,547,347,551,348,552,349,552,349,553,348,554,347,555,346,557,344,557,344,555,345,552,346,546,347,544,348,544],[344,553,344,554,342,553,341,554,341,551,342,551,341,548,342,548,345,546,345,549,344,551],[210,463,208,463,209,462,208,461,207,460,209,458,210,460,210,462],[209,530,208,531,207,532,205,531,205,532,203,532,203,531,203,529,204,526,205,525,209,527,209,528],[464,507,469,507,471,510,473,511,473,512,471,512,468,511,467,508,467,509,465,508],[465,516,478,518,476,519,472,519,465,517],[421,500,425,501,426,503,425,504,424,503,423,504,420,501,419,501,421,503,422,504,421,504,420,503,419,504,418,503,416,502,417,501,418,501],[399,479,397,480,397,477,398,475,400,474,401,475,401,478,400,479],[396,517,395,517,391,517,389,516,390,515,391,513,394,514,396,516],[376,525,376,524,375,520,376,520,376,522],[376,518,379,518,379,519,371,519,370,518,371,518],[366,517,367,517,368,517,368,518,369,518,369,519,368,519,367,519,365,519,361,520,360,519,361,517,363,516],[426,580,424,580,424,579,425,575,428,572,428,571,429,571,430,572,429,573,429,574,429,576,426,579],[383,577,384,577,381,578,380,580,376,579,374,580,374,579,376,577,378,577,382,576],[362,581,363,582,364,582,368,582,367,584,361,584,360,584,361,583,361,582],[423,513,421,513,420,510,422,509,423,509,424,510],[99,448,102,447,109,448,112,451,113,453,115,456,115,458,116,459,119,461,120,462,124,464,129,468,136,478,140,481,139,478,140,477,141,477,144,480,145,483,148,484,151,486,152,487,153,490,154,492,155,492,159,493,160,495,160,496,156,498,159,497,163,495,164,495,166,497,167,500,164,502,164,504,165,505,164,506,165,508,167,509,171,511,173,510,174,518,174,519,177,521,177,522,175,524,175,526,178,524,182,524,184,525,187,529,188,531,188,532,187,534,186,536,187,537,187,538,186,542,187,550,186,557,186,558,184,558,182,555,179,557,175,555,175,556,176,559,175,559,170,554,168,551,159,545,155,542,152,536,146,532,144,527,142,526,140,523,140,521,140,519,136,513,134,508,130,503,128,500,124,496,120,485,118,481,114,478,110,476,109,472,107,470,103,464,101,463,98,462,89,452,87,447,87,444,88,444,92,444,95,447],[346,586,343,587,339,587,335,589,334,588,333,588,332,589,329,589,325,588,321,588,319,589,318,587,318,584,319,584,323,583,325,582,333,586,338,585,341,586,342,586,344,584,346,583,347,582,345,582,346,581,347,582,348,583,346,585,346,586],[320,594,322,595,322,596,324,597,327,600,326,602,324,603,321,602,319,600,316,598,311,597,310,595,310,594,313,594,318,594,319,593],[303,583,304,584,305,583,306,583,307,584,308,583,309,583,311,585,311,587,308,587,309,588,305,589,304,587,302,588,295,590,292,591,289,590,289,587,290,585,293,584,297,584,299,587,300,587,303,587,303,586,299,583,298,581,300,581,302,581],[365,490,361,495,359,496,355,497,350,497,348,495,337,496,334,495,329,496,325,495,322,496,320,500,320,502,320,504,322,509,324,510,326,514,329,514,330,513,331,511,334,508,336,509,338,509,341,508,347,508,346,507,349,506,351,506,352,508,351,510,350,510,348,509,347,509,341,516,337,517,335,519,333,518,332,519,334,522,336,522,339,527,341,529,341,531,342,532,341,533,341,536,344,539,345,541,346,541,347,542,346,544,345,543,345,544,343,544,339,545,339,546,339,548,335,548,334,547,333,546,335,541,332,539,328,536,328,534,329,532,330,530,329,528,329,527,326,527,322,529,322,531,323,533,324,537,323,541,323,546,322,551,324,556,322,555,319,556,317,557,314,555,313,553,316,544,316,540,315,537,315,536,314,535,310,535,309,534,308,532,309,529,308,527,311,525,312,521,313,519,313,514,315,509,317,507,318,509,317,501,318,500,318,498,319,496,322,490,323,490,323,492,325,491,328,487,330,487,333,488,334,489,337,489,342,490,346,492,348,491,356,491,360,490,361,488,362,488,363,486,364,485,366,483,368,484,369,485],[201,560,204,562,210,563,212,565,212,567,213,568,219,569,221,568,224,569,227,569,230,569,231,568,232,565,233,564,235,564,237,567,240,566,242,568,244,568,245,569,249,569,250,572,252,573,252,576,254,577,258,577,264,576,267,578,267,580,267,584,269,587,269,588,267,587,266,586,263,586,256,583,251,584,240,583,231,581,226,579,219,577,214,577,211,578,209,578,205,577,202,575,200,575,192,574,192,572,193,571,187,569,181,568,181,567,182,567,182,568,183,568,185,565,186,565,187,561,189,559,196,561,197,560,198,559],[222,480,221,481,222,482,222,484,230,491,236,489,243,490,244,489,245,489,246,486,249,484,253,484,254,486,259,487,260,488,262,486,267,485,268,485,269,484,270,481,271,481,271,480,270,478,271,477,274,475,273,474,274,471,275,470,277,470,278,466,278,461,279,458,281,457,282,457,284,456,286,457,287,456,292,457,297,458,296,459,299,463,297,464,296,463,296,464,292,464,293,464,295,466,294,468,295,468,297,469,297,470,297,471,298,471,297,472,299,473,301,477,301,478,299,480,301,483,307,487,310,490,309,491,306,492,303,491,300,489,300,490,300,492,298,493,296,498,296,503,297,508,294,509,290,512,289,512,289,510,289,513,284,518,286,518,286,521,285,521,287,522,287,524,287,525,285,526,285,529,284,530,283,529,283,530,284,531,282,533,281,536,270,542,269,541,269,537,268,534,267,535,266,534,266,532,265,534,264,533,263,534,260,535,260,534,259,532,257,532,254,529,253,532,251,533,250,534,247,533,243,536,243,531,241,529,241,530,238,529,234,531,233,530,234,529,232,530,231,529,228,530,226,520,225,519,226,515,225,513,224,510,220,509,219,509,219,508,220,506,218,505,217,504,218,500,219,500,216,496,215,491,216,489,217,487,216,488,217,485,219,483,220,481],[392,492,394,492,394,490,396,488,396,487,397,486,399,485,401,484,401,489,397,491,397,493,400,495,401,496,403,498,399,496,395,495,394,496,394,497,394,500,394,502,397,507,399,509,397,509,397,508,395,507,394,504,392,502,392,497,390,495,390,494,391,492,389,489,389,487,390,485,391,482,394,479,395,478,394,482,395,483,395,487,394,488,391,490,391,491],[411,529,413,530,417,530,419,531,420,534,421,534,422,536,421,539,414,535,412,533,409,533,409,534,408,535,404,533,403,532,402,533,401,534,399,534,396,532,394,535,394,533,394,532,397,529,404,528,406,529,409,528],[384,531,386,532,387,534,387,536,382,538,378,536,376,534,376,532,377,531,378,531,381,531],[366,589,366,591,367,590,368,590,367,592,366,592,367,595,366,597,361,601,359,602,356,603,354,603,353,602,354,601,353,600,354,596,357,593,358,594,360,594,361,592],[458,557,458,559,458,562,457,564,455,563,452,560,454,560,454,558,453,557,454,557,456,554,457,554,457,556],[456,564,456,566,454,568,453,569,452,568,452,565,453,565,452,564,452,563,453,562],[494,583,491,584,485,584,489,576,491,574,496,574,498,576,498,577,496,581],[517,526,517,563,516,567,517,569,517,591,507,582,509,579,507,581,502,582,501,581,500,580,500,581,497,583,497,582,497,581,499,576,496,573,500,572,497,571,494,569,497,569,493,563,491,559,492,558,491,558,492,557,489,557,489,555,482,550,482,549,481,550,476,548,470,545,462,545,458,542,457,541,458,540,459,539,456,540,455,539,454,539,452,538,451,538,448,535,448,532,450,531,448,531,448,534,447,534,447,535,446,537,446,538,444,541,441,541,439,537,440,536,439,533,436,530,433,529,432,528,434,527,439,528,442,525,443,524,447,525,448,526,449,525,450,524,450,523,449,523,450,521,448,522,441,523,435,522,432,520,432,516,426,514,424,515,423,514,423,513,425,512,425,509,430,507,433,505,436,504,440,504,446,507,451,507,452,508,452,510,453,514,452,517,453,523,455,528,456,526,456,525,457,525,458,529,459,529,459,532,461,533,465,533,469,530,470,527,472,526,474,523,478,522,480,521,481,520,480,518,487,515,488,515,490,516,495,518,496,519,505,523,509,524,510,524,513,524,514,525,514,526],[497,584,494,584,494,583,496,582],[148,479,148,481,148,482,147,483,145,482,145,480,147,479],[154,490,153,489,153,486,155,488],[155,485,155,487,151,485,151,484,155,485],[160,493,155,492,155,491,155,490,156,489,160,491],[161,491,161,492,159,490,157,490,157,488,158,488,160,490],[162,495,161,495,162,493,163,494],[164,493,163,492,163,491,164,493],[169,488,170,489,170,488,170,489,170,490,169,490,169,489],[175,488,175,490,175,491,174,491,173,490,173,489,172,490,171,489,173,488],[176,502,177,501,179,503,178,503,176,502,174,502,173,502,174,500],[174,503,175,505,174,506,173,506,173,507,172,505,172,504],[167,503,164,504,165,502,167,503],[223,512,221,513,220,512,221,510,222,510,223,510],[262,571,260,571,258,572,255,572,251,571,252,569,254,569,263,569,264,570],[460,511,459,511,459,510,459,509,460,510],[388,505,386,505,386,503,387,503,388,503],[391,503,392,505,391,506,391,507,393,507,394,508,392,509,391,508,390,508,389,507,390,506,388,505,388,503,390,504],[441,559,440,560,441,557,442,556,443,553,443,556,441,557],[440,559,439,559,438,556,439,557],[397,537,396,537,394,538,394,537,395,536,397,535,398,535],[384,460,383,460,384,457,383,457,383,456,383,455,384,455,385,457],[373,466,371,465,371,463,372,463],[422,583,421,583,423,581,424,581,425,581,422,582],[412,580,411,580,410,579,410,578,412,578],[393,581,396,581,396,582,395,583,393,582,393,581],[417,517,417,518,417,519,417,520,416,520,415,521,412,520,411,519],[154,555,153,555,152,554,152,553,154,554],[136,532,136,533,135,532,135,531,133,530,133,528,134,528,136,530],[133,527,133,528,132,528,131,526,132,525,133,527],[130,523,128,523,127,522,127,521,128,520,129,521],[117,505,117,506,116,505,117,502,116,500,117,500,118,503],[98,476,97,476,94,474,92,473,91,472,92,471,93,471,98,475],[339,554,338,555,336,553,337,551,338,551,339,552],[350,512,350,514,351,513,352,512,353,513,352,515,351,515,350,514,350,516,349,516,349,515,349,513,347,516,346,514,347,512],[337,504,337,505,335,505,336,504],[324,563,324,565,324,561,324,558,325,559],[276,570,275,570,275,569,276,568,278,569],[285,539,283,541,282,537,283,533,284,533],[347,609,346,609,346,608,348,607,351,605,352,607,350,608],[360,583,359,585,358,586,357,584,356,584,357,583,358,584,360,582],[356,583,355,583,354,584,353,586,352,585,352,586,350,585,352,583,351,583,353,583,355,582],[351,584,350,584,348,584,349,583,350,582,351,583],[186,471,185,471,185,469,185,470,186,470],[216,516,215,517,214,516,215,515,216,516],[196,530,195,530,195,529,196,529],[251,558,250,558,250,557,251,558],[181,566,180,566,180,565,181,565],[107,479,104,478,105,478,106,478],[353,517,352,517,352,515,353,515,353,516],[350,541,349,542,348,542,347,540,348,540,350,540],[314,587,314,586,314,584,315,585,315,586,314,587],[297,458,300,458,300,459,298,460,297,459],[297,467,296,466,298,466],[297,584,296,583,296,582,298,581],[422,508,421,509,417,509,419,508],[419,505,418,505,419,504,420,505],[409,502,408,501,407,500],[388,508,387,508,387,506,388,506],[432,572,432,573,431,572,430,571,432,571],[401,572,400,571,401,571],[352,603,351,603,352,601,352,602,351,602],[337,606,336,606,337,604,338,604,338,605],[347,585,347,586,347,585,348,584,349,585]]},{"n":"Indien","r":[[-28,225,-25,226,-24,225,-20,226,-18,225,-13,227,-12,230,-8,231,-7,232,-4,232,-3,232,-2,234,0,234,7,236,10,234,10,236,12,236,13,236,17,236,19,236,20,233,19,229,20,223,20,221,25,219,26,220,27,221,26,225,26,226,27,227,26,228,27,230,30,232,31,232,35,233,39,232,40,232,41,231,45,232,50,232,51,231,53,232,57,231,57,230,56,229,57,227,56,225,54,226,53,224,53,222,56,223,57,222,62,221,63,220,62,219,63,219,66,217,68,214,73,213,75,211,75,210,81,207,82,208,88,210,89,208,94,206,96,208,97,208,95,209,95,211,98,209,99,212,98,214,97,216,98,216,100,215,101,216,104,216,106,218,107,221,103,223,102,224,102,226,104,229,103,229,101,227,96,227,95,228,93,230,89,232,86,234,85,237,86,240,85,241,84,243,81,247,80,248,82,249,82,250,78,257,76,261,72,260,70,260,69,259,70,263,69,269,69,270,67,270,67,273,67,278,66,278,65,280,64,280,63,279,62,280,61,273,60,271,59,263,58,263,56,263,56,265,54,267,54,269,53,270,52,270,51,268,50,268,50,269,48,263,49,261,50,259,52,259,54,258,55,258,56,256,57,256,59,251,61,252,61,251,57,248,42,248,36,247,36,246,36,241,34,238,33,240,32,240,30,239,28,236,27,236,28,237,27,237,25,237,25,236,22,234,22,235,23,236,20,239,20,241,24,245,26,245,27,246,28,247,26,248,23,248,22,251,20,251,19,254,20,255,21,255,23,256,26,257,25,260,24,263,26,266,26,267,28,268,27,270,27,274,29,277,28,281,29,283,27,283,26,284,25,283,26,280,25,279,24,282,24,283,23,284,21,282,21,284,20,284,19,283,21,279,19,277,18,276,18,277,20,279,18,282,16,283,10,285,8,288,8,289,9,293,7,296,7,297,5,298,4,300,2,299,3,300,2,301,-4,303,-5,303,-4,302,-4,301,-5,301,-7,302,-8,304,-6,303,-5,304,-12,309,-12,310,-18,317,-22,319,-26,324,-28,325],[74,432,74,433,72,430,72,428,74,428,75,430],[70,421,69,421,69,420],[61,394,60,395,60,392,61,391,62,393],[63,385,61,381,62,381,63,378,64,378,63,376,63,372,64,371,64,366,65,365,66,365,66,366,66,367,65,371,66,375,64,376,65,378,63,380,64,381]]},{"n":"Volksrepublik China","r":[[337,185,336,185,332,184,331,182,333,182,334,184],[341,200,339,200,338,199,341,199],[318,245,317,246,317,244,317,243,318,244],[229,289,230,289,230,290,229,290,228,290],[331,219,330,219,331,218],[206,285,204,283,201,284,200,283,198,282,197,281,194,280,194,278,193,277,193,275,195,272,193,271,191,271,189,270,186,271,184,269,183,268,181,267,177,269,177,271,176,272,174,272,173,273,171,272,170,272,169,275,166,272,164,274,163,272,161,275,160,276,158,274,155,272,152,276,151,276,149,276,148,275,146,277,147,280,148,282,148,287,148,288,146,288,143,288,143,286,143,285,142,284,142,283,142,282,139,283,137,285,133,285,132,283,131,282,131,280,124,278,125,275,126,272,127,270,126,269,121,268,121,266,120,265,121,264,119,261,121,259,118,259,117,259,115,259,110,261,109,261,110,258,110,256,108,255,108,254,109,252,110,251,110,250,111,247,112,248,113,247,114,244,116,244,117,242,119,241,118,239,119,238,120,233,119,224,117,223,116,225,116,224,114,219,112,216,111,216,110,215,108,215,106,218,104,216,101,216,100,215,98,216,97,216,98,214,99,212,98,209,95,211,95,209,97,208,96,208,94,206,89,208,88,210,82,208,81,207,75,210,75,211,73,213,68,214,67,216,63,219,63,221,60,222,59,222,56,223,53,222,53,221,50,219,47,220,44,219,41,219,41,218,37,217,33,219,28,225,27,227,26,226,27,221,26,220,24,219,20,221,12,222,11,222,6,219,5,219,5,220,4,221,1,219,1,221,0,221,-3,217,-8,217,-9,216,-8,214,-11,214,-17,211,-18,208,-19,207,-23,208,-26,204,-28,204,-28,28,-27,28,-19,30,-13,30,-11,32,-7,30,-5,29,-3,27,-4,21,-2,16,5,15,7,13,7,10,8,9,13,9,17,8,18,10,16,11,17,12,19,13,19,14,24,16,24,18,29,20,33,20,36,22,38,21,39,23,41,23,42,27,44,30,46,30,47,34,46,37,47,40,44,43,44,45,46,48,47,48,52,49,60,50,64,50,71,51,72,51,75,53,77,54,82,56,85,57,88,57,88,60,90,60,93,67,97,71,98,73,105,72,127,74,131,73,146,75,147,75,150,78,152,78,160,80,166,82,174,81,174,83,178,84,180,83,195,77,208,76,219,76,229,72,235,67,240,65,242,63,244,63,244,62,243,61,241,59,239,56,241,52,243,49,248,49,251,51,259,53,264,50,267,48,268,46,274,46,279,45,284,43,284,42,284,41,287,37,290,36,294,36,295,34,298,35,301,33,304,33,307,33,309,32,313,34,317,34,318,33,319,31,317,29,312,25,311,23,308,22,305,20,302,20,299,20,295,23,292,22,289,21,284,21,281,23,278,21,277,19,280,18,280,14,282,12,288,2,294,4,300,5,305,2,313,-1,313,-3,313,-4,312,-4,314,-7,315,-9,317,-11,320,-16,324,-18,326,-20,327,-21,326,-22,326,-23,326,-25,326,-26,320,-26,320,-27,320,-28,322,-28,324,-30,373,-30,373,-29,375,-29,376,-27,376,-26,378,-25,379,-24,381,-19,382,-17,383,-16,383,-15,385,-11,388,-7,388,-4,391,-2,390,0,390,2,392,3,395,4,401,4,402,5,405,6,409,6,415,11,419,11,419,12,419,14,421,17,420,19,420,20,422,22,423,23,437,23,439,21,442,19,446,19,450,17,454,16,457,17,457,18,456,20,458,23,456,25,454,26,453,27,453,29,452,30,451,33,450,35,450,36,450,38,448,39,448,40,446,41,446,44,443,45,443,47,443,49,441,50,432,48,431,47,429,48,427,50,423,52,425,59,424,63,425,65,425,66,424,71,419,72,417,73,419,74,418,75,416,73,416,71,413,70,411,72,411,76,409,76,408,76,407,76,406,78,403,80,395,80,395,81,397,84,396,86,395,86,392,86,387,85,385,82,383,83,382,84,380,86,376,91,373,91,370,93,365,95,361,99,360,101,358,102,355,102,354,101,353,102,346,104,341,106,338,109,337,110,335,110,335,111,330,113,330,111,335,109,335,108,337,106,331,106,331,105,334,104,333,102,334,102,336,100,340,96,341,95,340,93,337,92,337,90,336,92,331,91,327,94,324,98,316,101,314,102,312,106,310,108,307,108,304,109,301,108,299,109,297,113,297,116,301,118,306,119,308,119,310,120,311,123,310,124,310,127,313,129,317,128,318,127,318,126,322,124,322,123,327,122,335,125,338,126,339,125,341,126,345,126,344,127,344,128,342,129,343,131,341,132,340,130,338,130,329,134,327,134,328,136,326,136,325,139,323,139,323,138,321,138,320,139,322,140,320,141,319,143,317,144,314,147,313,149,312,150,312,152,312,153,313,153,316,154,322,157,324,164,328,170,328,173,332,176,333,176,333,178,335,179,337,181,337,183,336,183,332,181,329,181,327,180,324,179,320,181,321,181,324,180,326,180,327,182,329,183,335,187,337,189,337,191,333,192,329,194,328,196,327,196,324,196,321,198,324,197,325,199,328,198,331,197,333,198,335,200,339,201,334,205,335,205,337,204,338,205,338,209,337,209,336,207,334,208,333,209,335,210,334,211,335,211,333,214,335,217,334,217,331,218,331,217,330,217,329,220,327,220,327,221,325,224,325,226,322,229,320,234,319,234,318,234,318,232,317,233,316,232,316,234,317,235,318,237,314,239,311,239,313,241,316,240,316,241,315,244,316,246,314,245,312,246,313,248,310,248,309,249,310,250,309,251,307,252,307,253,307,254,303,254,302,254,301,255,299,255,300,256,301,256,301,258,299,260,298,260,297,262,296,262,295,264,294,263,292,264,290,264,290,265,288,266,288,267,287,268,286,271,284,270,283,271,281,272,279,271,277,273,276,273,274,272,271,274,270,274,270,273,269,272,268,274,268,275,266,274,263,275,262,274,260,271,260,269,259,269,258,269,258,271,257,271,259,274,259,276,259,278,255,279,255,278,254,279,253,281,252,281,250,282,248,280,248,282,247,283,244,282,243,283,242,283,241,284,238,285,235,285,235,286,233,286,231,288,230,288,229,287,229,288,227,290,227,291,229,292,228,293,230,295,230,296,229,297,227,297,225,297,224,296,225,296,224,295,224,294,224,293,222,291,223,289,223,287,225,286,225,285,224,285,223,284,223,285,221,283,221,285,218,286,217,286,217,285,217,284,214,284,213,282,212,281,211,281,211,284,210,283,209,284],[234,300,235,301,235,303,233,304,232,307,230,313,226,315,226,316,224,316,223,317,221,318,216,316,213,315,213,312,213,311,213,307,219,302,218,302,219,301,221,301,222,300,226,300,227,299,229,300,229,299,231,300,232,299],[263,275,265,274,266,275,266,276,266,277,263,276,262,276],[263,278,262,278,262,277,264,277]]},{"n":"Kambodscha","r":[[202,353,202,355,201,356,200,359,203,366,202,370,202,376,201,377,200,377,199,377,197,379,195,379,195,380,192,381,192,383,188,382,187,384,187,387,189,390,189,392,187,391,186,390,182,390,181,392,179,391,179,393,177,395,174,395,173,396,172,395,169,394,168,393,168,394,166,395,165,394,165,393,166,392,167,391,166,389,165,389,163,391,161,391,161,388,161,385,157,379,157,377,157,376,155,373,155,370,153,367,153,365,155,364,155,363,160,357,165,356,169,356,176,356,178,356,179,358,180,357,182,359,184,358,185,359,187,361,189,361,189,360,188,357,189,356,190,355,191,355,193,354,195,357,197,357,200,354,201,354]]},{"n":"Myanmar","r":[[133,297,131,296,129,297,126,296,127,299,125,299,123,299,121,302,116,303,113,303,111,305,111,309,110,311,110,314,108,315,107,315,108,316,109,317,110,321,110,322,117,330,117,333,119,337,121,336,120,338,118,339,118,346,115,348,115,350,115,352,118,356,122,360,123,363,124,368,123,370,124,373,126,375,127,378,128,382,124,389,120,393,120,396,119,398,118,400,117,398,118,396,117,393,119,390,120,388,120,384,121,383,120,382,119,383,119,378,118,378,119,377,119,376,119,373,118,368,115,363,115,360,114,364,114,363,114,358,112,353,113,353,112,352,112,353,111,351,110,341,109,340,109,335,110,334,107,335,105,331,105,329,102,326,103,327,102,328,103,330,101,333,100,334,98,335,97,334,96,332,97,336,92,338,91,340,88,343,87,342,88,339,86,342,84,342,84,338,83,340,81,341,82,335,81,337,79,339,77,340,78,335,80,327,81,324,79,318,77,313,76,311,76,307,75,309,75,311,72,310,70,306,71,306,74,308,75,307,75,306,72,302,72,301,71,301,70,300,68,299,67,300,68,301,67,301,66,299,67,298,66,298,66,296,65,298,64,298,65,297,64,296,63,294,63,297,60,293,58,287,59,286,62,287,62,280,63,279,64,280,65,280,66,278,67,278,67,273,67,270,69,270,69,269,69,267,70,263,69,259,70,260,72,260,76,261,78,257,82,250,82,249,80,248,81,247,84,243,85,241,86,240,85,237,86,234,89,232,93,230,95,228,96,227,101,227,103,229,104,229,102,226,102,224,103,223,107,221,106,218,108,215,109,215,111,216,112,216,114,219,116,224,116,225,117,223,119,224,120,233,119,238,118,239,119,241,117,242,116,244,114,244,113,247,112,248,111,247,110,250,110,251,109,252,108,255,110,256,110,258,109,261,110,261,115,259,117,259,118,259,121,259,119,261,121,264,120,265,121,266,121,268,126,269,127,270,126,272,125,275,124,277,124,279,131,280,131,282,132,283,133,285,134,285,137,285,139,283,142,283,142,284,142,285,139,287,137,290,136,291,137,291,135,292,134,293],[115,390,116,392,115,393,115,392,114,391,114,390],[114,401,114,400,115,400,116,399,115,400],[115,385,115,384,115,382,115,384],[118,381,117,381,117,379,118,380],[118,383,118,385,117,384,116,383,116,382,118,382],[117,374,117,375,116,377,116,373],[80,341,79,342,79,340,80,338,81,338,81,339],[109,337,108,337,108,335,109,336],[72,313,70,311,72,311,73,311],[72,304,75,306,74,307,73,307,72,305],[66,301,66,302,65,300,65,299]]},{"n":"Brunei","r":[[274,451,276,456,275,457,274,456,273,453,273,451],[273,451,270,453,271,456,270,459,269,460,267,457,266,457,265,455,264,454,267,453,272,450,273,450]]},{"n":"Bhutan","r":[[53,222,53,224,54,226,56,225,57,227,56,229,57,230,57,231,53,232,51,231,50,232,45,232,41,231,40,232,39,232,35,233,31,232,30,232,27,230,26,228,33,219,37,217,41,218,41,219,44,219,47,220,50,219,53,221]]},{"n":"Bangladesch","r":[[29,279,29,277,27,274,27,270,28,268,26,267,26,266,24,263,25,260,26,257,23,256,21,255,20,255,19,254,20,251,22,251,23,248,26,248,28,247,27,246,26,245,24,245,20,241,20,239,23,236,22,235,22,234,25,236,25,237,27,237,28,237,27,236,28,236,30,239,32,240,33,240,34,238,36,241,36,246,36,247,42,248,57,248,61,251,61,252,59,251,57,256,56,256,55,258,54,258,52,259,50,259,49,261,49,262,49,264,50,269,50,268,51,268,52,270,53,270,54,269,54,267,56,265,56,263,58,263,59,263,60,271,61,273,62,287,59,286,58,286,58,288,59,292,57,288,56,283,55,278,55,276,54,277,52,273,51,271,49,274,46,274,44,270,43,264,43,266,40,265,43,267,43,269,42,269,43,271,42,271,42,272,43,276,43,277,41,280,40,282,39,282,38,281,38,280,40,278,37,280,37,279,37,277,37,275,36,276,36,280,34,282,33,277,33,281,32,283,30,283,29,281],[48,278,47,279,48,275,48,276],[52,276,51,276,51,275,51,274],[45,279,42,279,44,277,44,275,43,274,42,272,43,271,44,272,46,275,45,278],[56,285,55,285,55,283,56,283]]},{"n":"Australien","r":[[537,620,537,623,538,624,539,626,541,634,541,637,543,643,545,645,547,643,549,642,551,645,557,649,557,655,558,660,363,660,363,658,362,660,361,658,361,655,362,655,364,654,364,653,367,655,367,654,367,653,366,653,365,652,367,651,367,650,370,651,370,650,369,649,368,647,369,646,372,645,372,643,373,643,373,645,373,644,374,645,375,646,376,645,376,642,377,642,376,640,378,640,378,642,380,640,381,642,383,640,383,638,384,637,390,640,392,642,394,645,396,647,395,653,396,652,397,653,396,650,399,648,400,648,405,649,406,650,406,652,407,649,408,649,410,651,410,649,412,648,410,646,411,646,410,646,408,644,408,642,411,640,412,636,415,634,416,633,415,631,415,630,416,629,417,627,419,626,419,624,420,624,422,626,422,624,423,623,423,622,425,622,426,621,426,622,427,623,431,622,433,623,435,622,436,623,436,622,437,621,439,621,438,620,439,616,437,615,433,615,431,613,432,612,434,613,435,612,439,615,440,614,441,614,443,617,447,618,450,618,455,621,458,620,461,622,462,622,469,618,468,620,469,620,467,622,469,622,470,622,471,624,472,624,473,623,472,621,474,620,475,620,476,621,477,622,478,622,479,623,475,628,475,630,474,632,473,631,469,633,469,636,470,638,469,642,464,648,465,650,472,654,473,656,475,657,476,657,476,658,477,659,479,659,481,660,521,660,521,656,523,651,522,645,522,642,521,638,523,633,523,629,524,628,525,628,526,627,525,626,523,625,523,624,525,620,526,621,526,619,528,613,528,609,529,609,531,607,532,607,531,609,533,610,534,613,534,618,536,619],[477,638,478,638,477,641,477,642,479,642,478,643,476,643,473,642,474,641,474,639,476,637],[418,617,419,618,418,618,416,618,414,618,414,617,415,617,415,615,416,613,417,613],[419,614,421,614,422,613,423,613,425,612,428,614,427,616,426,616,426,617,422,619,418,616,417,612],[529,607,528,608,527,607,528,606],[475,614,477,612,477,610,477,612],[473,616,472,617,472,616,474,615],[472,638,471,638,471,637,472,637],[438,613,437,612,437,610,438,610,438,612]]}],"quelle":"Natural Earth 1:50 Mio. (gemeinfrei), vereinfacht mit ZZ_Build/build_karte.py"};
+</script>
+<script>
+/* ===== Spiele: Topographie-Rennen und Foto-Detektiv (Karte aus asien-karte.json) ===== */
+const TOPO = [
+  // Staaten [Kartenname, Anzeige, Lon, Lat (Mittelpunkt für Markierung), Toleranz km]
+  ...[["Japan","Japan",138.5,36.5],["Volksrepublik China","China",104,34],["Nordkorea","Nordkorea",127,40.3],
+      ["Südkorea","Südkorea",128,36.3],["Taiwan","Taiwan",121,23.7],["Philippinen","Philippinen",121.2,16.2],
+      ["Vietnam","Vietnam",105.6,20.6],["Laos","Laos",103,19.5],["Kambodscha","Kambodscha",104.8,12.7],
+      ["Thailand","Thailand",100.9,15.6],["Myanmar","Myanmar",96,21.5],["Malaysia","Malaysia",102.2,4],
+      ["Singapur","Singapur",103.82,1.35,70],["Brunei","Brunei",114.7,4.6,60],["Indonesien","Indonesien",113,-1]]
+    .map(a => ({ k: "staat", name: a[1], cname: a[0], pt: [a[2], a[3]], tol: a[4] || 30 })),
+  ...[["Tokyo","Japan",139.69,35.69],["Peking","China",116.40,39.90],["Pjöngjang","Nordkorea",125.75,39.02],
+      ["Seoul","Südkorea",126.98,37.57],["Taipeh","Taiwan",121.56,25.03],["Manila","Philippinen",120.98,14.60],
+      ["Hanoi","Vietnam",105.85,21.03],["Vientiane","Laos",102.63,17.97],["Phnom Penh","Kambodscha",104.92,11.56],
+      ["Bangkok","Thailand",100.50,13.75],["Naypyidaw","Myanmar",96.13,19.75],["Kuala Lumpur","Malaysia",101.69,3.14],
+      ["Bandar Seri Begawan","Brunei",114.94,4.90],["Jakarta","Indonesien",106.85,-6.21]]
+    .map(a => ({ k: "stadt", name: a[0], of: a[1], pt: [a[2], a[3]], tol: 130 })),
+  ...[["Honshu",[[138.6,36.4],[135.5,34.8],[140.5,39.5]]],["Hokkaido",[[143,43.4]]],["Hainan",[[109.7,19.2]]],
+      ["Luzon",[[121,16.8]]],["Mindanao",[[125.2,7.6]]],["Borneo",[[113.9,0.6],[116.6,5.6],[114.9,4.6],[114.6,4.3]]],
+      ["Sumatra",[[101.4,-0.6]]],["Java",[[110,-7.4]]],["Sulawesi",[[120.3,-1.9]]],["Neuguinea",[[138.5,-4.5],[144,-6]]]]
+    .map(a => ({ k: "insel", name: a[0], seeds: a[1], pt: a[1][0], tol: 35 })),
+  ...[["Pazifischer Ozean",146,18,2000],["Indischer Ozean",92,-6,1100],["Südchinesisches Meer",114,13,750],
+      ["Ostchinesisches Meer",125.5,29.5,450],["Japanisches Meer",135,40.5,500],["Gelbes Meer",123.5,36,330]]
+    .map(a => ({ k: "meer", name: a[0], pt: [a[1], a[2]], tol: a[3] }))
+];
+const KIND = { staat: "Staat", stadt: "Hauptstadt", insel: "Insel", meer: "Meer oder Ozean" };
+
+const GEO = [
+  { img: "img/geo_hafen_sg.jpg", place: "Singapur", country: "Singapur", ll: [103.851, 1.270], st: "3.3 / 3.9",
+    info: "Containerhafen von Singapur, einer der größten Häfen der Welt, direkt an der Straße von Malakka.",
+    credit: ["CEphoto, Uwe Aranas, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Singapore_Cargo-Terminal-01.jpg"] },
+  { img: "img/geo_fuji.jpg", place: "Fujiyoshida", country: "Japan", ll: [138.802, 35.502], st: "3.2",
+    info: "Blick auf den Vulkan Fuji (3776 m) auf Honshu. Er liegt am Pazifischen Feuerring.",
+    credit: ["Ximonic (Simo Räsänen), CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida,_Yamanashi,_Japan,_2024_May_-_2.jpg"] },
+  { img: "img/geo_watarun.jpg", place: "Bangkok", country: "Thailand", ll: [100.489, 13.744], st: "3.9",
+    info: "Tempel Wat Arun in Bangkok, der Hauptstadt Thailands, am Fluss Chao Phraya.",
+    credit: ["Diego Delso, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_30.jpg"] },
+  { img: "img/geo_halong.jpg", place: "Halong-Bucht", country: "Vietnam", ll: [107.080, 20.859], st: "3.9",
+    info: "Halong-Bucht im Norden Vietnams am Golf von Tonkin. Der Tourismus wächst hier jedes Jahr.",
+    credit: ["Jakub Hałun, CC BY 4.0", "https://commons.wikimedia.org/wiki/File:View_of_sea_from_Titov_Island,_Ha_Long_Bay,_Vietnam,_20240128_1337_3732.jpg"] },
+  { img: "img/geo_saigon.jpg", place: "Ho-Chi-Minh-Stadt", country: "Vietnam", ll: [106.705, 10.775], st: "3.1 Leipzig",
+    info: "Skyline von Ho-Chi-Minh-Stadt am Saigon-Fluss, Partnerstadt von Leipzig.",
+    credit: ["Diego Delso, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Saig%C3%B3n,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_29.JPG"] },
+  { img: "img/geo_angkor.jpg", place: "Angkor Wat", country: "Kambodscha", ll: [103.862, 13.412], st: "3.9",
+    info: "Tempelanlage Angkor Wat bei Siem Reap in Kambodscha, das wichtigste Reiseziel des Landes.",
+    credit: ["Marcin Konsek, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:2016_Angkor,_Angkor_Wat,_Brama_Angkor_Wat_(30).jpg"] },
+  { img: "img/geo_taipei.jpg", place: "Taipeh", country: "Taiwan", ll: [121.565, 25.033], st: "3.3",
+    info: "Taipeh mit dem Wolkenkratzer Taipei 101. Taiwan ist einer der vier kleinen Tigerstaaten.",
+    credit: ["CEphoto, Uwe Aranas, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg"] },
+  { img: "img/geo_yangon.jpg", place: "Yangon", country: "Myanmar", ll: [96.149, 16.798], st: "3.9",
+    info: "Shwedagon-Pagode in Yangon, der größten Stadt Myanmars. Hauptstadt ist seit 2005 Naypyidaw.",
+    credit: ["kallerna, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Shwedagon_Zedi_Daw_Yangon_3.jpg"] },
+  { img: "img/geo_manila.jpg", place: "Manila", country: "Philippinen", ll: [120.970, 14.595], st: "3.2",
+    info: "Tropischer Sturm über dem Pasig-Fluss in Manila. Rund 20 Taifune erreichen die Philippinen pro Jahr.",
+    credit: ["CEphoto, Uwe Aranas, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Manila_Philippines_Tropical-storm-over-Pasig-River-01.jpg"] },
+  { img: "img/geo_sabah.jpg", place: "Kunak (Sabah, Borneo)", country: "Malaysia", ll: [118.088, 4.753], st: "3.8",
+    info: "Ölpalmen bis zum Horizont und eine Palmölmühle in Sabah, dem malaysischen Teil von Borneo.",
+    credit: ["CEphoto, Uwe Aranas, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:District-Kunak_Sabah_IOI-Baturong-Palm-Oil-Mill-02.jpg"] },
+  { img: "img/geo_bali.jpg", place: "Bali", country: "Indonesien", ll: [115.287, -8.535], st: "3.2",
+    info: "Reisbauer auf Bali. Die fruchtbaren Vulkanböden erlauben mehrere Ernten im Jahr.",
+    credit: ["CEphoto, Uwe Aranas, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gianyar-Regency_Bali_Indonesia_A-rice-farmer-working-in-his-paddy-01.jpg"] },
+  { img: "img/shibuya.jpg", place: "Tokyo", country: "Japan", ll: [139.700, 35.659], st: "3.4",
+    info: "Shibuya-Kreuzung in Tokyo, Teil des größten Ballungsraums der Erde.",
+    credit: ["William J Sisti, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Tokyo_(13001951595).jpg"] },
+  { img: "img/petronas.jpg", place: "Kuala Lumpur", country: "Malaysia", ll: [101.712, 3.158], st: "3.7",
+    info: "Petronas-Türme in Kuala Lumpur, Symbol für Malaysias Aufstieg zum Tigerstaat.",
+    credit: ["DvTor8303, CC0", "https://commons.wikimedia.org/wiki/File:Petronas_Towers_20260320.jpg"] },
+  { img: "img/sinabung.jpg", place: "Vulkan Sinabung (Sumatra)", country: "Indonesien", ll: [98.392, 3.170], st: "3.2",
+    info: "Satellitenbild: Aschewolke des Sinabung im Norden Sumatras (2021).",
+    credit: ["Pierre Markuse (Copernicus-Daten), CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Mount_Sinabung_Volcano_ash_plume,_North_Sumatra,_Indonesia_-_March_2nd,_2021_(50995750373).jpg"] }
+];
+
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtT = ms => { const s = ms / 1000; return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")},${Math.floor((s * 10) % 10)}`; };
+const fmtKm = km => km < 10 ? "unter 10 km" : `${Math.round(km).toLocaleString("de-DE")} km`;
+function hav(a, b) {
+  const R = 6371, r = Math.PI / 180, dLa = (b[1] - a[1]) * r, dLo = (b[0] - a[0]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+let MAPDATA = null;
+const NS = "http://www.w3.org/2000/svg";
+function inRing(r, x, y) {
+  let c = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function ringDist(r, x, y) { // in Karteneinheiten
+  let m = Infinity;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const ax = r[j], ay = r[j + 1], bx = r[i], by = r[i + 1], dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    m = Math.min(m, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return m;
+}
+const UNIT_KM = 11.1; // 1 Karteneinheit = 0,1 Grad
+
+class GeoMap {
+  constructor(box, onPick) {
+    this.box = box; this.onPick = onPick; this.items = []; this.active = false;
+    const D = MAPDATA; this.W = D.w; this.H = D.h;
+    this.vb = { x: 0, y: 0, w: D.w, h: D.h };
+    const svg = this.svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Stumme Karte des asiatisch-pazifischen Raumes");
+    const sea = document.createElementNS(NS, "rect");
+    sea.setAttribute("x", -500); sea.setAttribute("y", -500); sea.setAttribute("width", D.w + 1000); sea.setAttribute("height", D.h + 1000);
+    sea.setAttribute("fill", "var(--sea)"); svg.appendChild(sea);
+    let g = "";
+    for (let lat = -10; lat <= 50; lat += 10) { const y = this.xy(0, lat)[1]; g += `M0 ${y}H${D.w}`; }
+    for (let lon = 90; lon <= 150; lon += 10) { const x = this.xy(lon, 0)[0]; g += `M${x} 0V${D.h}`; }
+    const tr = this.xy(0, 23.44)[1]; g += `M0 ${tr}H${D.w}`;
+    const grat = document.createElementNS(NS, "path"); grat.setAttribute("d", g); grat.setAttribute("class", "grat"); svg.appendChild(grat);
+    this.rings = [];
+    for (const c of D.c) {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", c.r.map(ringPath).join("")); p.setAttribute("class", "land"); svg.appendChild(p);
+      for (const r of c.r) this.rings.push({ n: c.n, r });
+    }
+    this.over = document.createElementNS(NS, "g"); svg.appendChild(this.over);
+    box.innerHTML = ""; box.appendChild(svg);
+    const z = document.createElement("div"); z.className = "zoom";
+    z.innerHTML = `<button type="button" aria-label="Hineinzoomen">+</button><button type="button" aria-label="Herauszoomen">−</button><button type="button" aria-label="Ganze Karte">⤢</button>`;
+    const [bi, bo, br] = z.querySelectorAll("button");
+    bi.onclick = () => this.zoom(0.6); bo.onclick = () => this.zoom(1 / 0.6);
+    br.onclick = () => { this.vb = { x: 0, y: 0, w: this.W, h: this.H }; this.apply(); };
+    box.appendChild(z);
+    this.apply(); this.bind();
+  }
+  xy(lon, lat) { const D = MAPDATA; return [(lon - D.lon0) * D.k * D.s, (D.lat1 - lat) * D.s]; }
+  ll(x, y) { const D = MAPDATA; return [x / (D.k * D.s) + D.lon0, D.lat1 - y / D.s]; }
+  apply() {
+    const v = this.vb;
+    v.w = Math.max(this.W / 8, Math.min(this.W, v.w)); v.h = v.w * this.H / this.W;
+    v.x = Math.max(0, Math.min(this.W - v.w, v.x)); v.y = Math.max(0, Math.min(this.H - v.h, v.y));
+    this.svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+    this.draw();
+  }
+  zoom(f, cx, cy) {
+    const v = this.vb;
+    if (cx === undefined) { cx = v.x + v.w / 2; cy = v.y + v.h / 2; }
+    const nw = Math.max(this.W / 8, Math.min(this.W, v.w * f)), r = nw / v.w;
+    v.x = cx - (cx - v.x) * r; v.y = cy - (cy - v.y) * r; v.w = nw; this.apply();
+  }
+  toSvg(cx, cy) { const p = this.svg.createSVGPoint(); p.x = cx; p.y = cy; const q = p.matrixTransform(this.svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+  bind() {
+    const pts = new Map(); let st = null, pinch = null, moved = false;
+    const svg = this.svg;
+    svg.addEventListener("pointerdown", e => {
+      svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1) { st = { x: e.clientX, y: e.clientY, vb: { ...this.vb } }; moved = false; pinch = null; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), vb: { ...this.vb }, m: this.toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; moved = true; }
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+        this.vb = { ...pinch.vb }; this.zoom(pinch.d / d, pinch.m[0], pinch.m[1]);
+      } else if (pts.size === 1 && st) {
+        const dx = e.clientX - st.x, dy = e.clientY - st.y;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        if (moved && !pinch) { const s = st.vb.w / svg.clientWidth; this.vb.x = st.vb.x - dx * s; this.vb.y = st.vb.y - dy * s; this.apply(); }
+      }
+    });
+    const up = e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size === 0) {
+        if (!moved && e.type === "pointerup") { const [x, y] = this.toSvg(e.clientX, e.clientY); this.onPick && this.onPick(x, y); }
+        st = null; pinch = null;
+      }
+    };
+    svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+    svg.addEventListener("wheel", e => {
+      if (!this.active) return;
+      e.preventDefault(); const [x, y] = this.toSvg(e.clientX, e.clientY); this.zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, x, y);
+    }, { passive: false });
+  }
+  land(x, y) { return this.rings.some(o => inRing(o.r, x, y)); }
+  ringsOf(name) { return this.rings.filter(o => o.n === name).map(o => o.r); }
+  ringsAt(seeds) { const out = []; for (const s of seeds) { const [x, y] = this.xy(s[0], s[1]); for (const o of this.rings) if (inRing(o.r, x, y) && !out.includes(o.r)) out.push(o.r); } return out; }
+  set(items) { this.items = items; this.draw(); }
+  draw() {
+    const u = this.vb.w / 100; let h = "";
+    for (const it of this.items) {
+      if (it.t === "hl") h += `<path class="${it.c}" d="${it.rings.map(ringPath).join("")}"/>`;
+      if (it.t === "ln") h += `<line class="ln" x1="${it.a[0]}" y1="${it.a[1]}" x2="${it.b[0]}" y2="${it.b[1]}"/>`;
+    }
+    for (const it of this.items) if (it.t === "lbl") h += `<text class="lbl" x="${it.p[0] + u * 1.6}" y="${it.p[1] + u * 0.7}" font-size="${u * 2.6}">${esc(it.s)}</text>`;
+    for (const it of this.items) if (it.t === "dot") h += `<circle class="${it.c}" cx="${it.p[0]}" cy="${it.p[1]}" r="${u * (it.big ? 1.3 : 1)}"/>`;
+    this.over.innerHTML = h;
+  }
+}
+const ringPath = r => { let d = `M${r[0]} ${r[1]}`; for (let i = 2; i < r.length; i += 2) d += `L${r[i]} ${r[i + 1]}`; return d + "Z"; };
+
+function segInit(id, cb) {
+  const seg = $(id); let val = 1;
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    val = +b.dataset.m; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    cb(val);
+  });
+  return () => val;
+}
+
+/* ---------- Topographie-Rennen ---------- */
+const topo = { map: null, list: [], i: 0, hits: 0, misses: [], t: 0, t0: 0, run: false, wait: false, players: [], p: 0, cat: "alle", timer: null };
+function topoBest() {
+  const b = store.get("asien-topo-best-" + $("topo-cat").value);
+  $("topo-best").textContent = b ? `Dein Rekord auf diesem Gerät: ${b.hits} von ${b.n} Treffern in ${fmtT(b.time)} (${b.name}).` : "Noch kein Rekord auf diesem Gerät. Rangfolge: erst die Treffer, bei Gleichstand gewinnt die schnellere Zeit.";
+}
+const topoMode = segInit("topo-mode", m => document.querySelectorAll("#topo-setup .duo").forEach(el => el.classList.toggle("hide", m === 1)));
+$("topo-cat").addEventListener("change", topoBest);
+function topoStart(items, players) {
+  topo.players = players; topo.p = 0; topo.base = items;
+  topoRound();
+}
+function topoRound() {
+  Object.assign(topo, { list: shuffle(topo.base), i: 0, hits: 0, misses: [], t: 0, run: true, wait: false });
+  $("topo-setup").classList.add("hide"); $("topo-result").classList.add("hide"); $("topo-hud").classList.remove("hide");
+  topo.map.active = true; topo.map.set([]);
+  const who = topo.players.length > 1 ? topo.players[topo.p].name + ": " : "";
+  $("topo-fb").className = "fbline"; $("topo-fb").textContent = who + "Los geht's! Klicke so schnell und genau wie möglich.";
+  topoAsk();
+  clearInterval(topo.timer);
+  topo.timer = setInterval(() => { if (!topo.wait && topo.run) $("topo-time").textContent = fmtT(topo.t + performance.now() - topo.t0); }, 100);
+  $("g-topo").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function topoAsk() {
+  const it = topo.list[topo.i];
+  $("topo-kind").textContent = "Klicke auf " + (it.k === "stadt" ? `die Hauptstadt von ${it.of}` : `${KIND[it.k] === "Meer oder Ozean" ? "dieses Meer" : "diese" + (it.k === "staat" ? "n Staat" : " Insel")}`);
+  $("topo-target").textContent = it.name;
+  $("topo-prog").textContent = `${topo.i + 1}/${topo.list.length}`;
+  $("topo-hits").textContent = topo.hits;
+  topo.t0 = performance.now(); topo.wait = false;
+}
+function topoCheck(it, x, y) {
+  const m = topo.map, ll = m.ll(x, y);
+  if (it.k === "stadt") { const d = hav(ll, it.pt); return { ok: d <= it.tol, d }; }
+  if (it.k === "meer") {
+    if (m.land(x, y)) return { ok: false, d: null, land: true };
+    const d = hav(ll, it.pt); return { ok: d <= it.tol, d: Math.max(0, d - it.tol) };
+  }
+  const rings = it.k === "staat" ? m.ringsOf(it.cname) : m.ringsAt(it.seeds);
+  if (rings.some(r => inRing(r, x, y))) return { ok: true, d: 0, rings };
+  const d = Math.min(...rings.map(r => ringDist(r, x, y))) * UNIT_KM;
+  return { ok: d <= it.tol, d, rings };
+}
+function topoPick(x, y) {
+  if (!topo.run || topo.wait) return;
+  topo.wait = true; topo.t += performance.now() - topo.t0;
+  $("topo-time").textContent = fmtT(topo.t);
+  const it = topo.list[topo.i], r = topoCheck(it, x, y), m = topo.map;
+  const goal = m.xy(it.pt[0], it.pt[1]), items = [];
+  if (r.rings) items.push({ t: "hl", c: r.ok ? "hl-ok" : "hl-bad", rings: r.rings });
+  if (!r.ok) items.push({ t: "ln", a: [x, y], b: goal });
+  items.push({ t: "dot", c: "dot-you", p: [x, y] });
+  if (it.k === "stadt" || it.k === "meer" || !r.ok) items.push({ t: "dot", c: "dot-goal", p: goal, big: true });
+  items.push({ t: "lbl", p: goal, s: it.name });
+  m.set(items);
+  const fb = $("topo-fb");
+  if (r.ok) { topo.hits++; fb.className = "fbline ok"; fb.textContent = `Treffer: ${it.name}.`; }
+  else { topo.misses.push(it); fb.className = "fbline bad"; fb.textContent = r.land ? `Das ist Land. ${it.name} ist grün markiert.` : `Daneben, ${fmtKm(r.d)} entfernt. ${it.name} ist grün markiert.`; }
+  $("topo-hits").textContent = topo.hits;
+  setTimeout(() => {
+    topo.i++;
+    if (topo.i >= topo.list.length) topoEnd(); else { m.set([]); topoAsk(); }
+  }, r.ok ? 700 : 1700);
+}
+function topoEnd() {
+  topo.run = false; clearInterval(topo.timer); topo.map.active = false;
+  const pl = topo.players[topo.p]; Object.assign(pl, { hits: topo.hits, time: topo.t, misses: topo.misses.slice() });
+  const n = topo.list.length, res = $("topo-result");
+  res.classList.remove("hide");
+  const best = store.get("asien-topo-best-" + topo.cat);
+  if (!topo.practice && (!best || pl.hits > best.hits || (pl.hits === best.hits && pl.time < best.time)) && n === TOPO.filter(o => topo.cat === "alle" || o.k === topo.cat).length)
+    store.set("asien-topo-best-" + topo.cat, { hits: pl.hits, n, time: pl.time, name: pl.name });
+  const missTxt = p => p.misses.length ? `<p class="misses">Nochmal anschauen: ${p.misses.map(o => esc(o.name)).join(", ")}</p>` : `<p class="misses">Kein einziger Fehler!</p>`;
+  if (topo.players.length > 1 && topo.p === 0) {
+    const nx = topo.players[1].name;
+    res.innerHTML = `<h3>${esc(pl.name)}: ${pl.hits} von ${n} in ${fmtT(pl.time)}</h3>${missTxt(pl)}<p>Gib das Gerät an <strong>${esc(nx)}</strong> weiter. Gleiche Objekte, neue Reihenfolge.</p><div class="row"><button class="go" type="button" id="topo-next">${esc(nx)} startet</button></div>`;
+    $("topo-next").onclick = () => { topo.p = 1; topoRound(); };
+    $("topo-hud").classList.add("hide"); return;
+  }
+  $("topo-hud").classList.add("hide");
+  let head;
+  if (topo.players.length > 1) {
+    const [a, b] = topo.players;
+    const w = a.hits !== b.hits ? (a.hits > b.hits ? a : b) : (a.time === b.time ? null : (a.time < b.time ? a : b));
+    head = `<h3>${w ? esc(w.name) + " gewinnt!" : "Unentschieden!"}</h3>` + topo.players.map(p => `<p class="scoreline"><span><b>${esc(p.name)}</b>: ${p.hits} von ${n} Treffern in ${fmtT(p.time)}</span></p>${missTxt(p)}`).join("");
+  } else {
+    const q = pl.hits / n;
+    head = `<h3>${pl.hits} von ${n} Treffern in ${fmtT(pl.time)}</h3><p>${q === 1 ? "Perfekt. Schaffst du es noch schneller?" : q >= .8 ? "Stark. Übe die Fehler und versuche es noch einmal." : "Übe die Fehler mit dem Atlas oder mit dem Knopf unten."}</p>${missTxt(pl)}`;
+  }
+  const allMiss = topo.players.flatMap(p => p.misses).filter((o, i, a) => a.indexOf(o) === i);
+  res.innerHTML = head + `<div class="row"><button class="go" type="button" id="topo-again">Neues Rennen</button>${allMiss.length ? `<button class="ghost" type="button" id="topo-practice">Nur die Fehler üben (${allMiss.length})</button>` : ""}<button class="ghost" type="button" id="topo-setup-btn">Einstellungen</button></div>`;
+  $("topo-again").onclick = () => { topo.practice = false; topo.p = 0; topoRound(); };
+  $("topo-setup-btn").onclick = () => { res.classList.add("hide"); $("topo-setup").classList.remove("hide"); topo.map.set([]); topoBest(); $("topo-fb").className = "fbline"; $("topo-fb").textContent = "Wähle, was du üben willst, und starte das Rennen."; };
+  if (allMiss.length) $("topo-practice").onclick = () => { topo.practice = true; topoStart(allMiss, [{ name: "Übung" }]); };
+}
+$("topo-start").onclick = () => {
+  if (!topo.map) return;
+  topo.cat = $("topo-cat").value; topo.practice = false;
+  const items = TOPO.filter(o => topo.cat === "alle" || o.k === topo.cat);
+  const players = topoMode() === 2 ? [{ name: $("topo-n1").value.trim() || "Spieler 1" }, { name: $("topo-n2").value.trim() || "Spieler 2" }] : [{ name: "Du" }];
+  topoStart(items, players);
+};
+
+/* ---------- Foto-Detektiv ---------- */
+const foto = { map: null, rounds: [], r: 0, players: [], turn: 0, pins: [], jok: [], locked: false };
+const fotoMode = segInit("foto-mode", m => document.querySelectorAll("#foto-setup .duo").forEach(el => el.classList.toggle("hide", m === 1)));
+const fotoPts = km => km <= 25 ? 5000 : Math.round(5000 * Math.exp(-(km - 25) / 700));
+function fotoBest() {
+  const b = store.get("asien-foto-best");
+  if (b) $("foto-best").textContent = `Dein Rekord auf diesem Gerät: ${b.pts.toLocaleString("de-DE")} von 25.000 Punkten (${b.name}). Je näher deine Nadel, desto mehr Punkte. Der Joker zeigt drei Orte zur Auswahl, halbiert aber die Punkte.`;
+}
+$("foto-start").onclick = () => {
+  if (!foto.map) return;
+  foto.players = fotoMode() === 2 ? [{ name: $("foto-n1").value.trim() || "Spieler 1", pts: 0 }, { name: $("foto-n2").value.trim() || "Spieler 2", pts: 0 }] : [{ name: "Du", pts: 0 }];
+  foto.rounds = shuffle(GEO).slice(0, 5); foto.r = 0;
+  $("foto-setup").classList.add("hide"); $("foto-result").classList.add("hide");
+  $("foto-hud").classList.remove("hide"); $("foto-card").classList.remove("hide");
+  $("foto-s2").classList.toggle("hide", foto.players.length < 2);
+  fotoRound();
+  $("g-foto").scrollIntoView({ block: "start", behavior: "smooth" });
+};
+function fotoScores() {
+  foto.players.forEach((p, i) => { const el = $("foto-s" + (i + 1)); el.innerHTML = `<small>${esc(foto.players.length > 1 ? p.name : "Punkte")}</small><b>${p.pts.toLocaleString("de-DE")}</b>`; });
+}
+function fotoRound() {
+  const g = foto.rounds[foto.r];
+  foto.turn = 0; foto.pins = []; foto.jok = []; foto.locked = false; foto.cur = null;
+  $("foto-img").src = g.img; $("foto-img").alt = "Rätselfoto " + (foto.r + 1);
+  $("foto-credit").innerHTML = `Foto: <a href="${g.credit[1]}" target="_blank" rel="noopener">${esc(g.credit[0])}</a>, Wikimedia Commons`;
+  $("foto-prog").textContent = `${foto.r + 1}/5`;
+  $("foto-info").textContent = ""; $("foto-joker").textContent = "";
+  $("foto-next").classList.add("hide"); $("foto-lock").classList.remove("hide"); $("foto-jk").classList.remove("hide");
+  foto.map.set([]); foto.map.active = true; fotoScores(); fotoTurn();
+}
+function fotoTurn() {
+  const multi = foto.players.length > 1, p = foto.players[foto.turn];
+  $("foto-who").textContent = multi ? `${p.name} ist dran` : `Foto ${foto.r + 1} von 5`;
+  $("foto-q").textContent = "Wo wurde das aufgenommen?";
+  $("foto-lock").disabled = true; $("foto-jk").disabled = false; $("foto-joker").textContent = "";
+  $("foto-fb").className = "fbline";
+  $("foto-fb").textContent = multi && foto.turn === 1 ? `${foto.players[0].name} hat eingeloggt. ${p.name}: setze deine Nadel.` : "Tippe auf die Karte, um deine Nadel zu setzen. Du kannst sie noch verschieben.";
+  foto.cur = null; foto.map.set([]);
+}
+function fotoPick(x, y) {
+  if (!foto.rounds.length || foto.locked || $("foto-hud").classList.contains("hide")) return;
+  foto.cur = [x, y];
+  foto.map.set([{ t: "dot", c: foto.turn ? "dot-p2" : "dot-you", p: [x, y], big: true }]);
+  $("foto-lock").disabled = false;
+}
+$("foto-jk").onclick = () => {
+  const g = foto.rounds[foto.r];
+  const others = shuffle([...new Set(GEO.map(o => o.place))].filter(n => n !== g.place)).slice(0, 2);
+  $("foto-joker").textContent = "Einer dieser Orte ist es: " + shuffle([g.place, ...others]).join(" · ");
+  foto.jok[foto.turn] = true; $("foto-jk").disabled = true;
+};
+$("foto-lock").onclick = () => {
+  if (!foto.cur) return;
+  foto.pins[foto.turn] = foto.cur;
+  if (foto.players.length > 1 && foto.turn === 0) { foto.turn = 1; fotoTurn(); return; }
+  fotoReveal();
+};
+function fotoReveal() {
+  foto.locked = true; foto.map.active = false;
+  const g = foto.rounds[foto.r], m = foto.map, goal = m.xy(g.ll[0], g.ll[1]), items = [], lines = [];
+  foto.players.forEach((p, i) => {
+    const pin = foto.pins[i], km = hav(m.ll(pin[0], pin[1]), g.ll);
+    let pts = fotoPts(km); if (foto.jok[i]) pts = Math.round(pts / 2);
+    p.pts += pts;
+    items.push({ t: "ln", a: pin, b: goal }, { t: "dot", c: i ? "dot-p2" : "dot-you", p: pin, big: true });
+    lines.push(`${foto.players.length > 1 ? esc(p.name) + ": " : ""}${fmtKm(km)} daneben, <b>${pts.toLocaleString("de-DE")} Punkte</b>${foto.jok[i] ? " (mit Joker)" : ""}`);
+  });
+  items.push({ t: "dot", c: "dot-goal", p: goal, big: true }, { t: "lbl", p: goal, s: g.place });
+  m.set(items); fotoScores();
+  $("foto-fb").className = "fbline"; $("foto-fb").innerHTML = lines.join("<br>");
+  $("foto-q").textContent = g.place === g.country ? g.place : `${g.place} (${g.country})`;
+  $("foto-who").textContent = "Auflösung";
+  $("foto-info").textContent = `${g.info} Passt zu Station ${g.st}.`;
+  $("foto-joker").textContent = "";
+  $("foto-lock").classList.add("hide"); $("foto-jk").classList.add("hide");
+  const nb = $("foto-next"); nb.classList.remove("hide"); nb.textContent = foto.r < 4 ? "Nächstes Foto" : "Ergebnis anzeigen"; nb.focus({ preventScroll: true });
+}
+$("foto-next").onclick = () => { foto.r++; if (foto.r < 5) fotoRound(); else fotoEnd(); };
+function fotoEnd() {
+  $("foto-hud").classList.add("hide"); $("foto-card").classList.add("hide"); foto.map.set([]);
+  const res = $("foto-result"); res.classList.remove("hide");
+  const P = foto.players; let head;
+  if (P.length > 1) {
+    const w = P[0].pts === P[1].pts ? null : (P[0].pts > P[1].pts ? P[0] : P[1]);
+    head = `<h3>${w ? esc(w.name) + " gewinnt!" : "Unentschieden!"}</h3>` + P.map(p => `<p><b>${esc(p.name)}</b>: ${p.pts.toLocaleString("de-DE")} Punkte</p>`).join("");
+  } else head = `<h3>${P[0].pts.toLocaleString("de-DE")} von 25.000 Punkten</h3><p>${P[0].pts >= 20000 ? "Echter Asien-Profi!" : P[0].pts >= 12000 ? "Gut gemacht. Mit dem Atlas wirst du noch genauer." : "Schau dir die Orte im Atlas an und versuche es noch einmal."}</p>`;
+  const top = P.reduce((a, b) => (b.pts > a.pts ? b : a));
+  const best = store.get("asien-foto-best");
+  if (!best || top.pts > best.pts) store.set("asien-foto-best", { pts: top.pts, name: top.name });
+  res.innerHTML = head + `<div class="row"><button class="go" type="button" id="foto-again">5 neue Fotos</button></div>`;
+  $("foto-again").onclick = () => { res.classList.add("hide"); $("foto-setup").classList.remove("hide"); fotoBest(); $("foto-fb").textContent = ""; };
+}
+
+/* ---------- Tabs, Laden ---------- */
+document.querySelector(".gametabs").addEventListener("click", e => {
+  const b = e.target.closest(".gametab"); if (!b) return;
+  document.querySelectorAll(".gametab").forEach(t => t.setAttribute("aria-selected", t === b));
+  $("g-topo").classList.toggle("hide", b.id !== "tab-topo"); $("g-foto").classList.toggle("hide", b.id !== "tab-foto");
+  try { localStorage.setItem("asien-spiel", b.id); } catch (_) {}
+});
+try { const t = localStorage.getItem("asien-spiel"); if (t === "tab-foto") $("tab-foto").click(); } catch (_) {}
+document.getElementById("credits").insertAdjacentHTML("beforeend", GEO.slice(0, 11).map(g =>
+  `<li>Foto-Detektiv, ${esc(g.place)}: <a href="${g.credit[1]}" target="_blank" rel="noopener">${esc(g.credit[0])}</a></li>`).join(""));
+topoBest(); fotoBest();
+MAPDATA = window.ASIEN_KARTE;
+try {
+  topo.map = new GeoMap($("topo-map"), topoPick);
+  foto.map = new GeoMap($("foto-map"), fotoPick);
+} catch (err) {
+  ["topo-map", "foto-map"].forEach(id => $(id).innerHTML = `<p style="padding:16px">Die Karte konnte nicht angezeigt werden (${esc(String(err.message || err))}).</p>`);
+}
+</script>
