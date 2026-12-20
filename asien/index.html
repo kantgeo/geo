@@ -176,17 +176,118 @@ footer ul { padding-left: 18px; margin: 6px 0; }
 .hide { display: none !important; }
 .empty { color: var(--muted); font-style: italic; }
 @media (prefers-reduced-motion: no-preference) { .chip, .opt { transition: background .15s, color .15s; } }
+/* ===== Mission Geschenke-Express: drei Stationen, Lichterkette als Fortschritt ===== */
+:root { --gold: #c98a12; --gold-soft: #fbeecb; --off: #c9cdd5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gold: #f2c14e; --gold-soft: #3b3018; --off: #444a55; } }
+:root[data-theme="dark"] { --gold: #f2c14e; --gold-soft: #3b3018; --off: #444a55; }
+.views { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 14px 0; }
+.views a { font: 600 16px var(--font-body); min-height: 44px; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 6px;
+  border: 1px solid var(--fg); color: var(--fg); text-decoration: none; touch-action: manipulation; }
+.views a[aria-current="page"] { background: var(--fg); color: var(--bg); }
+#mission button, #mission input, #mission textarea { touch-action: manipulation; }
+#mission .go, #mission .ghost { min-height: 48px; font-size: 17px; }
+.lights { display: block; width: 100%; height: auto; margin-top: 10px; }
+.lights .wire { fill: none; stroke: var(--muted); stroke-width: 2; }
+.lights .bulb { fill: var(--off); transition: fill .4s; }
+.lights .bulb.on { fill: var(--gold); }
+.lights .glow { fill: var(--gold); opacity: 0; }
+.lights .glow.on { opacity: .22; }
+.mhead h2 { font-size: clamp(30px, 5vw, 46px); line-height: 1.02; text-wrap: balance; }
+.mhead p { max-width: 64ch; font-size: 18px; margin: 10px 0 0; }
+.team { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; margin-top: 18px; }
+.team label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.team input { font: 500 17px var(--font-body); min-height: 48px; width: 11em; max-width: 100%; padding: 8px 12px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--fg); }
+.team .seg button { min-height: 48px; font-size: 16px; }
+.stationen { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
+@media (max-width: 720px) { .stationen { grid-template-columns: minmax(0, 1fr); } }
+.st { display: grid; grid-template-rows: auto 1fr; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; padding: 0; cursor: pointer; min-width: 0; }
+.st img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.st .in { padding: 14px 16px 16px; display: grid; gap: 6px; align-content: start; }
+.st .nr { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.st b { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
+.st .do { color: var(--accent); font-weight: 600; margin-top: 4px; }
+.st.done .do { color: var(--ok); }
+.finalebox { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between;
+  background: var(--gold-soft); border-radius: 8px; padding: 16px 18px; }
+.finalebox p { margin: 0; max-width: 56ch; }
+.mhud { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding: 14px 0 10px;
+  border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.mhud strong { font-family: var(--font-display); font-size: 22px; }
+.mhud .turn { background: var(--gold-soft); border-radius: 6px; padding: 4px 10px; font-weight: 600; }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--gold); }
+.step { padding-top: 18px; display: grid; gap: 14px; }
+.step h3 { font-family: var(--font-display); font-size: 27px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.step p { margin: 0; max-width: 66ch; font-size: 18px; }
+.step .small { font-size: 15px; color: var(--muted); }
+.mapstep { display: grid; gap: 14px; }
+.mapstep > * { min-width: 0; }
+.mapstep .mapbox { width: min(100%, calc(58vh * 1.044)); }
+.mapstep .txt { display: grid; gap: 12px; align-content: start; }
+.mapstep img { width: 100%; max-height: 34vh; object-fit: cover; border-radius: 8px; }
+@media (min-width: 860px) {
+  .mapstep { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .mapstep .mapbox { width: min(100%, calc(72vh * 1.044)); }
+}
+.choices { display: grid; gap: 10px; max-width: 760px; }
+.choice { font: 500 17px/1.4 var(--font-body); text-align: left; min-height: 56px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--fg); cursor: pointer; }
+.choice.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.choice.wrong { background: var(--accent-soft); border-color: var(--bad); color: var(--bad); }
+.choice:disabled { cursor: default; }
+.choice .no { font-family: var(--font-mono); margin-right: 10px; }
+.trans { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
+@media (max-width: 640px) { .trans { grid-template-columns: minmax(0, 1fr); } }
+.trans b { font-family: var(--font-display); font-size: 21px; display: block; }
+.say { border-radius: 8px; padding: 14px 16px; font-size: 17px; display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); max-width: 760px; }
+.say.ok { background: var(--ok-soft); border-color: var(--ok); }
+.say.bad { background: var(--accent-soft); border-color: var(--bad); }
+.say p { font-size: 17px; }
+.guess { max-width: 760px; display: grid; gap: 10px; }
+.guess output { font-family: var(--font-display); font-weight: 800; font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; }
+.guess input { width: 100%; height: 44px; accent-color: var(--accent); }
+.belt { position: relative; height: 170px; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.belt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 22px; height: 14px; background: var(--muted); }
+.pk { position: absolute; left: 0; bottom: 36px; width: 84px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; will-change: transform; }
+.pk svg { width: 84px; height: 96px; display: block; pointer-events: none; }
+.pk.hit { opacity: .25; } .pk.false { outline: 3px solid var(--bad); border-radius: 8px; }
+.beltnums { display: flex; flex-wrap: wrap; gap: 6px 22px; font-family: var(--font-mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+.stars { font-size: 30px; letter-spacing: 4px; color: var(--gold); line-height: 1; }
+.args { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .args { grid-template-columns: minmax(0, 1fr); } }
+.args .choice[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+.scale { display: flex; justify-content: space-between; font-weight: 600; max-width: 760px; }
+#m-text { font: 400 18px/1.5 var(--font-body); width: 100%; max-width: 760px; min-height: 110px; padding: 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--fg); }
+.urkunde { background: var(--surface); border: 3px double var(--gold); border-radius: 8px; padding: 26px 24px; display: grid; gap: 12px; max-width: 760px; }
+.urkunde .wer { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 6vw, 46px); line-height: 1.05; overflow-wrap: anywhere; }
+.urkunde table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: tabular-nums; }
+.urkunde td { padding: 7px 0; border-top: 1px solid var(--line); } .urkunde td:last-child { text-align: right; }
+.urkunde blockquote { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.row2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.playing .masthead, .playing .views, .playing footer { display: none; }
+.playing .fbline:empty { display: none; }
+.playing .mapstep .fbline:empty { display: block; }
+.mhud { gap: 8px 12px; } .mhud strong { font-size: 20px; } .mhud .ghost { font-size: 15px !important; padding: 8px 10px; }
 </style>
 
 <div class="wrap">
   <header class="masthead">
     <img class="kant" src="img/logo_k.png" alt="Logo das Kant">
-    <div class="stamp"><span><b>Stand 07.12.2026</b></span><span>Klasse 8 · LB 3 Asien Wirtschaft</span><span>Digitale Erweiterung zu den Stationen 3.1–3.9</span></div>
+    <div class="stamp"><span><b>Stand 07.12.2026</b></span><span>Klasse 8 · LB 3 Asien Wirtschaft</span></div>
     <h1>Asien aktuell</h1>
+  </header>
+  <nav class="views" aria-label="Ansicht wählen"><a href="#mission" id="nav-mission">Mission Geschenke-Express</a><a href="#mehr" id="nav-mehr">Nachrichten, Fotos und Spiele</a></nav>
+  <main id="mission"><div id="m-app"></div></main>
+  <div id="mehr" class="hide">
+  <div style="padding-block:18px">
     <p class="lede">Was gerade im asiatisch-pazifischen Wirtschaftsraum passiert: echte Meldungen aus den letzten Wochen, Fotos, Videos und ein Schnell-Quiz. Jede Meldung passt zu einer eurer Stationen.</p>
     <div class="task"><strong>Dein Auftrag als Nachrichten-Detektiv:</strong> Wähle zwei Meldungen. Notiere im Hefter für jede: Was ist passiert? Zu welcher Station passt sie? Was ändert sie an deinem Wissen aus der Station? Beantworte dann die Denkfrage.</div>
-    <p class="lede" style="margin-top:4px">Schon fertig? <a href="#spiele">Zu den Spielen: Topographie-Rennen und Foto-Detektiv</a></p>
-  </header>
+    <p class="lede" style="margin-top:4px"><a href="#spiele">Zu den Spielen: Topographie-Rennen und Foto-Detektiv</a></p>
+  </div>
 
   <nav class="filter" aria-label="Nach Station filtern" id="filter"></nav>
 
@@ -287,6 +388,8 @@ footer ul { padding-left: 18px; margin: 6px 0; }
       <div class="result hide" id="foto-result"></div>
     </div>
   </section>
+
+  </div>
 
   <footer>
     <p><strong>Bildnachweise</strong> (Wikimedia Commons, Fotos verkleinert):</p>
@@ -932,4 +1035,313 @@ try {
 } catch (err) {
   ["topo-map", "foto-map"].forEach(id => $(id).innerHTML = `<p style="padding:16px">Die Karte konnte nicht angezeigt werden (${esc(String(err.message || err))}).</p>`);
 }
+</script>
+<script>
+/* ===== Mission Geschenke-Express (80 Minuten, drei Stationen). Vom Wochenupdate nicht verändern. ===== */
+(() => {
+const KEY = "asien-mission-1", app = $("m-app");
+const ST = {
+  m1: { t: "Wo wohnen die Geschenke?", k: "Finde 8 Herkunftsländer und 4 Fotoorte auf der Karte.", img: "img/geo_taipei.jpg", short: "Karte" },
+  m2: { t: "Boom: Die Geschenkefabrik", k: "Schätze, sortiere am Fließband und plane den Transport nach Leipzig.", img: "img/geo_hafen_sg.jpg", short: "Boom" },
+  m3: { t: "Bedrohung: Entscheide richtig", k: "Tsunami, Taifun, Vulkan: Was rettet dich?", img: "img/geo_manila.jpg", short: "Bedrohung" }
+};
+const CLUES = [
+  ["Vietnam", "Vietnam", "Turnschuhe", "Das Land zieht sich wie ein S an der Küste des Südchinesischen Meeres entlang. Seine Hauptstadt ist Hanoi.", "Es liegt östlich von Laos und Kambodscha.", "Vietnam gehört zu den größten Schuhherstellern der Welt. Ho-Chi-Minh-Stadt ist seit 2021 Partnerstadt von Leipzig."],
+  ["Volksrepublik China", "China", "Spielzeug", "Das flächengrößte Land der Region stellt den größten Teil des Spielzeugs weltweit her. Die Hauptstadt ist Peking.", "Es grenzt an die Mongolei, Vietnam und Nordkorea.", "China ist die größte Exportnation der Welt. Viele Pakete landen nachts am Flughafen Leipzig/Halle."],
+  ["Südkorea", "Südkorea", "Speicherchip für das Handy", "Das Land liegt auf der südlichen Hälfte einer Halbinsel zwischen Gelbem und Japanischem Meer.", "Die Hauptstadt ist Seoul.", "Südkorea ist einer der vier Tigerstaaten: vom armen Agrarland zum Hightech-Land in wenigen Jahrzehnten."],
+  ["Taiwan", "Taiwan", "Prozessor für die Spielkonsole", "Diese Insel liegt vor der Südostküste Chinas. Hier werden die modernsten Computerchips der Welt gebaut.", "Sie liegt nördlich der Philippinen. Hauptstadt: Taipeh.", "Ohne Chips aus Taiwan würden fast überall Fabriken stillstehen."],
+  ["Japan", "Japan", "Kamera", "Ein Inselstaat mit kaum eigenen Rohstoffen, aber weltbekannten Marken. Die Hauptstadt ist Tokyo.", "Die Inselkette liegt östlich von Korea.", "Japan führt Rohstoffe ein und verkauft hochwertige Technik. In Station 2 erfährst du, wie das funktioniert."],
+  ["Indonesien", "Indonesien", "Palmöl für Schokolade und Lebkuchen", "Der größte Inselstaat der Erde liegt am Äquator. Zu ihm gehören Sumatra, Java und Teile von Borneo.", "Die Hauptstadt Jakarta liegt auf Java.", "Indonesien erzeugt weltweit das meiste Palmöl. Für viele Plantagen wurde Regenwald gerodet, der Lebensraum der Orang-Utans."],
+  ["Thailand", "Thailand", "Naturkautschuk für Fahrradreifen", "Das Land liegt zwischen Myanmar, Laos, Kambodscha und Malaysia. Die Hauptstadt ist Bangkok.", "Es hat einen schmalen Zipfel, der nach Süden bis Malaysia reicht.", "Thailand ist der größte Erzeuger von Naturkautschuk. Auch viele Autos und Festplatten werden dort gebaut."],
+  ["Philippinen", "Philippinen", "Kokosraspel für Plätzchen", "Dieser Inselstaat liegt zwischen dem Südchinesischen Meer und dem Pazifik. Jedes Jahr ziehen rund 20 Taifune durch das Gebiet.", "Er liegt südlich von Taiwan. Hauptstadt: Manila.", "Die Philippinen gehören zu den wichtigsten Kokosnuss-Ländern. In Station 3 erlebst du dort einen Taifun."]
+];
+const SCHAETZ = [
+  { q: "Wie viel Prozent des Welthandels entfallen auf den asiatisch-pazifischen Raum?", min: 0, max: 100, st: 1, a: 33.6, u: " %", fa: "33,6 %", f: "Rund ein Drittel, fast so viel wie Europa (Stand 2018, Terra S. 98)." },
+  { q: "Wie viele Industrieroboter kommen in Südkorea auf 10.000 Beschäftigte?", min: 0, max: 2000, st: 10, a: 1012, u: "", fa: "1.012", f: "Weltrekord. In Deutschland sind es 429 (IFR, World Robotics 2024)." },
+  { q: "Wie viele Tage braucht ein Containerschiff ungefähr von China nach Hamburg?", min: 1, max: 100, st: 1, a: 35, u: " Tage", fa: "rund 35 Tage", f: "Je nach Route und Hafen 28 bis 45 Tage. Viele Geschenke sind also schon im Oktober losgefahren." },
+  { q: "Wie viele Kilometer fuhr ein Zug mit Autoteilen von Leipzig-Wahren bis Shenyang in China?", min: 0, max: 20000, st: 100, a: 11000, u: " km", fa: "rund 11.000 km", f: "Das ist mehr als ein Viertel des Erdumfangs. Der Zug fuhr für das BMW-Werk in Shenyang." }
+];
+const KETTE = ["Japan besitzt kaum eigene Rohstoffe.", "Schiffe bringen Erz, Kohle und Öl in die Häfen.", "Fabriken direkt an der Küste verarbeiten die Rohstoffe.",
+  "Gut ausgebildete Menschen und Roboter bauen Autos und Technik.", "Schiffe bringen die fertigen Waren in alle Welt.", "Mit dem Gewinn kauft Japan neue Rohstoffe."];
+const LIEF = [
+  { t: "10.000 Kuscheltiere aus Shanghai", d: "Der Laden in Leipzig braucht sie erst in 60 Tagen. Sie sind groß und billig.", a: 0, f: "Genug Zeit und viel Platzbedarf: Das Schiff ist am günstigsten und stößt pro Tonne wenig CO₂ aus." },
+  { t: "Autoteile für ein Leipziger Werk", d: "Sie müssen in 20 Tagen da sein. Das Budget reicht nicht für ein Flugzeug.", a: 1, f: "Das Schiff ist zu langsam, das Flugzeug zu teuer. Die Bahn liegt genau dazwischen." },
+  { t: "Ein Ersatzteil für ein Krankenhaus", d: "Das Gerät steht still. Das Teil wiegt 3 kg und muss in einer Woche da sein.", a: 2, f: "Leicht, wertvoll und eilig: Das ist typische Luftfracht. Sie landet am DHL-Drehkreuz Leipzig/Halle." },
+  { t: "5.000 Paar Turnschuhe aus Vietnam", d: "Verkaufsstart ist in 50 Tagen. Die Marke wirbt mit Klimaschutz.", a: 0, f: "50 Tage reichen für das Schiff. Mit dem Flugzeug wäre der CO₂-Ausstoß um ein Vielfaches höher." }
+];
+const TR = [["Containerschiff", "rund 35 Tage", "Kosten: niedrig", "CO₂ je Tonne: niedrig"], ["Güterzug", "rund 18 Tage", "Kosten: mittel", "CO₂ je Tonne: niedrig"], ["Flugzeug", "rund 5 Tage", "Kosten: sehr hoch", "CO₂ je Tonne: sehr hoch"]];
+const SZ = [
+  { n: "Tsunami", o: "Kamaishi, Japan, 11. März 2011", s: [
+    ["Du sitzt im Unterricht, die Schule liegt nahe am Meer. Plötzlich bebt der Boden so stark, dass Regale umkippen. Was tust du zuerst?", ["Unter den Tisch gehen und den Kopf schützen", "Sofort die Treppe hinunter ins Freie rennen", "Zum Fenster laufen und nachsehen"], "Bei einem starken Beben verletzen vor allem herabfallende Gegenstände. In Japan übt das jedes Schulkind regelmäßig."],
+    ["Das Beben ist vorbei. Sirenen warnen vor einem Tsunami. Wohin jetzt?", ["Zu Fuß sofort auf den nächsten Hügel", "Mit dem Auto nach Hause zur Familie", "Zum Strand, das Wasser ist noch ruhig"], "Es zählt jede Minute. Autos bleiben im Stau stecken. An der Küste gilt: Jeder rennt sofort nach oben und wartet auf niemanden."],
+    ["Die erste Welle zieht sich zurück. Dein Handy liegt noch in der Schule. Und nun?", ["Oben bleiben, bis es Entwarnung gibt", "Schnell holen, die Welle ist ja weg", "Nur bis zur Hälfte hinuntergehen"], "Ein Tsunami besteht aus mehreren Wellen. Oft ist eine spätere höher als die erste."],
+    ["Wie ist dieser Tsunami entstanden?", ["Eine Erdplatte taucht unter eine andere. Die Spannung löst sich ruckartig und hebt das Wasser an.", "Ein Wirbelsturm drückt das Wasser tagelang gegen die Küste.", "Ein Vulkan erhitzt das Meer, bis es überläuft."], "Japan liegt am Pazifischen Feuerring, wo mehrere Erdplatten aufeinandertreffen."]],
+    r: "In Kamaishi rannten die Schulkinder sofort auf höheres Gelände, weil sie es jahrelang geübt hatten. Fast 3.000 überlebten. Im ganzen Land kamen durch Beben und Tsunami rund 18.550 Menschen ums Leben." },
+  { n: "Taifun", o: "Insel Luzon, Philippinen, September 2018", s: [
+    ["Der Wetterdienst meldet: In zwei Tagen trifft Taifun Mangkhut deine Küste. Was macht deine Familie?", ["Vorräte packen und in einen Schutzraum im Landesinneren gehen", "Abwarten, ob er wirklich kommt", "Das Boot weit aufs Meer hinausfahren"], "Ein Taifun lässt sich Tage vorher erkennen. Diese Zeit ist der beste Schutz."],
+    ["Der Sturm tobt seit Stunden. Plötzlich ist es windstill und die Sonne kommt heraus. Was tust du?", ["Drinnen bleiben und weiter Radio hören", "Hinausgehen und das Dach reparieren", "Schnell zum Strand, Fotos machen"], "Das ist das Auge des Sturms. Danach kommt der Wind mit voller Kraft aus der anderen Richtung zurück."],
+    ["Der Wind lässt nach, aber es regnet weiter sehr stark. Welchen Ort meidest du jetzt?", ["Steile Hänge und Flussufer", "Den Schutzraum", "Das Schulgebäude auf der Ebene"], "Durchnässte Hänge können abrutschen. Bei Mangkhut starben viele Menschen durch Erdrutsche."],
+    ["Was braucht ein Taifun, um zu entstehen?", ["Sehr warmes Meerwasser ab etwa 27 °C", "Kaltes Meerwasser und Schnee", "Eine große Wüste in der Nähe"], "Viel warmes Wasser verdunstet, die Luft steigt auf und beginnt sich zu drehen."]],
+    r: "Mangkhut erreichte Böen bis 285 km/h. Rund 100 Menschen starben, über 4 Millionen waren ohne Strom. Warnungen und Evakuierungen retteten viele Leben." },
+  { n: "Vulkan", o: "Sinabung, Sumatra (Indonesien), Februar 2014", s: [
+    ["Der Vulkan raucht seit Wochen, dein Dorf liegt in der Sperrzone. Heute wirkt er ruhig, und auf dem Feld ist Erntezeit. Was tust du?", ["Draußen bleiben, bis die Sperrzone aufgehoben ist", "Nur kurz hinein und ernten", "Hinaufsteigen und den Krater filmen"], "Glutwolken rasen schneller als ein Auto ins Tal. Wer sie sieht, kann ihnen nicht mehr entkommen."],
+    ["In deinem Ort außerhalb der Sperrzone regnet es Asche. Was ist richtig?", ["Mund und Nase bedecken, ins Haus gehen, Fenster schließen", "Draußen spielen wie im Schnee", "Durch das Flusstal in Richtung Vulkan laufen"], "Vulkanasche besteht aus feinen, scharfkantigen Gesteinsteilchen und schadet Lunge und Augen."],
+    ["Warum leben trotz der Gefahr so viele Menschen am Vulkan?", ["Die Böden aus Vulkanasche sind sehr fruchtbar", "Dort ist es das ganze Jahr kühl und trocken", "Am Vulkan gibt es keine Erdbeben"], "Auf den Böden wachsen Gemüse, Kaffee und Reis besonders gut. Das Feld ist für viele Familien die einzige Einnahme."],
+    ["Warum bricht der Sinabung so explosiv aus?", ["Sein Magma ist zähflüssig und enthält viel Gas", "Sein Magma ist dünn wie Wasser", "Im Krater sammelt sich Regenwasser aus dem Meer"], "Das Gas steht unter Druck wie in einer geschüttelten Flasche. Das Magma entsteht, wo eine Erdplatte abtaucht."]],
+    r: "Am 1. Februar 2014 starben mindestens 15 Menschen, die sich in der Sperrzone aufhielten. Rund 30.000 hatten ihre Dörfer verlassen müssen." }
+];
+const ARG = [["b", "Rund ein Drittel des Welthandels"], ["g", "Erdbeben und Tsunamis am Feuerring"], ["b", "Hightech, Chips und Roboter"], ["g", "Jedes Jahr viele Taifune"],
+  ["b", "Vom armen Land zum Tigerstaat"], ["g", "Regenwald verschwindet für Plantagen"], ["b", "Fruchtbare Böden, viele Häfen"], ["g", "Abhängig von Rohstoffen und Export"]];
+
+const neu = () => ({ duo: false, n: ["", ""], run: {}, res: {} });
+let S = Object.assign(neu(), store.get(KEY) || {}), stopGame = null;
+const save = () => store.set(KEY, S);
+const stars = p => p >= 850 ? 3 : p >= 600 ? 2 : 1;
+const starTxt = n => `<span class="stars" role="img" aria-label="${n} von 3 Sternen">${"★".repeat(n)}${"☆".repeat(3 - n)}</span>`;
+const num = n => n.toLocaleString("de-DE");
+const total = () => Object.values(S.res).reduce((a, b) => a + b, 0);
+const names = () => (S.duo ? S.n.map((x, i) => x || `Spieler ${i + 1}`).join(" und ") : S.n[0] || "Du");
+const el = (h, play) => { document.body.classList.toggle("playing", !!play); app.innerHTML = h; return app; };
+const q = s => app.querySelector(s);
+
+function lights() {
+  let on = 0; for (const m in ST) if (S.res[m] !== undefined) on += stars(S.res[m]);
+  let h = `<svg class="lights" viewBox="0 0 900 58" role="img" aria-label="Lichterkette: ${on} von 9 Lichtern leuchten"><path class="wire" d="M0 6Q150 34 300 6Q450 34 600 6Q750 34 900 6"/>`;
+  for (let i = 0; i < 9; i++) {
+    const x = 50 + i * 100, f = (x % 300) / 300, y = 7 + 56 * f * (1 - f), c = i < on ? " on" : "";
+    h += `<circle class="glow${c}" cx="${x}" cy="${y + 15}" r="24"/><rect x="${x - 4}" y="${y - 2}" width="8" height="8" fill="var(--muted)"/><ellipse class="bulb${c}" cx="${x}" cy="${y + 16}" rx="8" ry="12"/>`;
+  }
+  return h + "</svg>";
+}
+
+/* ---------- Start ---------- */
+function home(top) {
+  if (stopGame) stopGame();
+  const n = Object.keys(S.res).length, used = n || Object.keys(S.run).length;
+  el(`${lights()}<section class="mhead" style="padding-top:14px"><h2>Mission Geschenke-Express</h2>
+    <p>Viele Geschenke unter deutschen Weihnachtsbäumen kommen aus Ost- und Südostasien. Dort wächst die Wirtschaft schneller als fast überall, und dort bebt die Erde besonders oft. Finde heraus, was diesen Raum stärker prägt: <strong>Boom oder Bedrohung?</strong></p>
+    <p>Schafft mindestens zwei Stationen in beliebiger Reihenfolge. Jede bringt bis zu 1.000 Punkte und drei Lichter.</p></section>
+    <div class="team"><div class="seg" id="m-mode"><button type="button" data-m="0" aria-pressed="${!S.duo}">Allein</button><button type="button" data-m="1" aria-pressed="${S.duo}">Zu zweit</button></div>
+      <label for="m-n0">${S.duo ? "Vorname 1" : "Vorname"}<input id="m-n0" type="text" maxlength="14" autocomplete="off" value="${esc(S.n[0])}"></label>
+      ${S.duo ? `<label for="m-n1">Vorname 2<input id="m-n1" type="text" maxlength="14" autocomplete="off" value="${esc(S.n[1])}"></label>` : ""}
+      ${used ? `<button class="ghost" type="button" id="m-reset">Neues Team, alles löschen</button>` : ""}</div>
+    <div class="stationen">${Object.entries(ST).map(([m, x], i) => { const d = S.res[m] !== undefined, r = S.run[m];
+      return `<button class="st${d ? " done" : ""}" type="button" data-st="${m}"><img src="${x.img}" alt=""><span class="in"><span class="nr">Station ${i + 1} · ca. 15 Min.</span><b>${x.t}</b><span>${x.k}</span><span class="do">${d ? `${starTxt(stars(S.res[m]))}<br>${num(S.res[m])} Punkte, noch einmal spielen` : r ? `Weiterspielen (${r.i + 1} von ${r.s.length})` : "Station starten"}</span></span></button>`; }).join("")}</div>
+    <div class="finalebox"><p><strong>Finale:</strong> ${n >= 2 ? "Fällt euer Urteil und holt euch die Urkunde." : `Öffnet sich nach zwei Stationen. Noch ${2 - n}.`}</p><button class="go" type="button" id="m-fin" ${n >= 2 ? "" : "disabled"}>Zum Finale</button></div>
+    ${n >= 2 ? `<p style="margin-top:16px">Noch Zeit? Spielt die dritte Station oder gegeneinander: <a href="#spiele">Topographie-Rennen und Foto-Detektiv</a></p>` : ""}`);
+  if (top) window.scrollTo(0, 0);
+}
+app.addEventListener("input", e => { const k = { "m-n0": 0, "m-n1": 1 }[e.target.id]; if (k !== undefined) { S.n[k] = e.target.value.trim(); save(); } });
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.closest("#m-mode")) { S.duo = b.dataset.m === "1"; save(); home(); }
+  else if (b.dataset.st) start(b.dataset.st);
+  else if (b.id === "m-home") home(true);
+  else if (b.id === "m-fin") finale();
+  else if (b.id === "m-reset") {
+    if (b.dataset.sure) { S = neu(); save(); home(true); } else { b.dataset.sure = 1; b.textContent = "Wirklich löschen? Noch einmal tippen"; }
+  }
+});
+
+/* ---------- Ablauf einer Station ---------- */
+function start(m) {
+  if (!S.run[m]) {
+    const s = m === "m1" ? [...shuffle(CLUES.map((_, i) => "g" + i)), ...shuffle(GEO.map((_, i) => i).filter(i => i < 11)).slice(0, 4).map(i => "f" + i)]
+      : m === "m2" ? ["s0", "s1", "s2", "s3", "k0", "b0", "t0", "t1", "t2", "t3"] : SZ.flatMap((z, i) => z.s.map((_, j) => "c" + i + j));
+    S.run[m] = { s, i: 0, p: 0 }; save();
+  }
+  step(m);
+}
+const MAX = { g: 10, f: 10, s: 8, k: 20, b: 20, t: 10, c: 10 };
+function step(m) {
+  if (stopGame) stopGame();
+  const r = S.run[m];
+  if (r.i >= r.s.length) return endStation(m);
+  const id = r.s[r.i], max = r.s.reduce((a, x) => a + MAX[x[0]], 0), nr = Object.keys(ST).indexOf(m) + 1;
+  el(`<div class="mhud"><strong>Station ${nr}: ${ST[m].short}</strong>${S.duo ? `<span class="turn">Jetzt entscheidet ${esc(S.n[r.i % 2] || "Spieler " + (r.i % 2 + 1))}</span>` : ""}<span>Aufgabe ${r.i + 1} von ${r.s.length}</span><span><b id="m-pts">${num(Math.round(1000 * r.p / max))}</b> Punkte</span><button class="ghost" type="button" id="m-home">Übersicht</button></div>
+    <div class="bar"><i style="width:${100 * r.i / r.s.length}%"></i></div><div class="step" id="m-step"></div>`, true);
+  window.scrollTo(0, 0);
+  let closed = false;
+  const done = (p, html, host) => {          // genau eine Wertung pro Aufgabe
+    if (closed) return; closed = true;
+    r.p += p; r.i++; save();
+    q("#m-pts").textContent = num(Math.round(1000 * r.p / max));
+    const d = document.createElement("div"); d.className = "say " + (p >= MAX[id[0]] * .5 ? "ok" : "bad"); d.setAttribute("aria-live", "polite");
+    d.innerHTML = html + `<div><button class="go" type="button" id="m-next">${r.i < r.s.length ? "Weiter" : "Station auswerten"}</button></div>`;
+    (host || q("#m-step")).appendChild(d); q("#m-next").onclick = () => step(m);
+    d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  ({ g: sGift, f: sFoto, s: sGuess, k: sChain, b: sBelt, t: sTrans, c: sCase })[id[0]](q("#m-step"), id, done);
+}
+function endStation(m) {
+  const r = S.run[m], max = r.s.reduce((a, x) => a + MAX[x[0]], 0), p = Math.round(1000 * r.p / max), old = S.res[m];
+  S.res[m] = Math.max(p, old || 0); delete S.run[m]; save();
+  const merk = { m1: "Der Raum besteht aus Festland, Halbinseln und vielen Inseln. Fast jedes Land liegt am Meer, das macht den Handel leicht.",
+    m2: "Der Boom beruht auf günstiger Lage am Meer, guter Ausbildung, moderner Technik und Export in alle Welt.",
+    m3: "Am Pazifischen Feuerring treffen Erdplatten aufeinander, und über warmem Meer entstehen Taifune. Warnung, Übung und Schutzbauten retten Leben." }[m];
+  el(`${lights()}<div class="step"><h3>Station geschafft: ${num(p)} von 1.000 Punkten</h3><div>${starTxt(stars(p))}</div>${old !== undefined ? `<p class="small">Gewertet wird euer bestes Ergebnis: ${num(S.res[m])} Punkte.</p>` : ""}
+    <div class="say"><p><strong>Das nimmst du mit:</strong> ${merk}</p></div><div class="row2"><button class="go" type="button" id="m-home">Zur Übersicht</button></div></div>`);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Station 1: Karte ---------- */
+function sGift(box, id, done) {
+  const [cn, name, gift, clue, hint, info] = CLUES[+id[1]]; let tries = 0, over = false;
+  box.innerHTML = `<div class="mapstep"><div class="txt"><h3>Geschenk: ${gift}</h3><p>${clue}</p><p><strong>Tippe das Land auf der Karte an.</strong></p><p class="fbline bad" aria-live="polite"></p></div><div class="mapbox"></div></div>`;
+  const fb = box.querySelector(".fbline");
+  const map = new GeoMap(box.querySelector(".mapbox"), (x, y) => {
+    if (over) return;
+    const rings = map.ringsOf(cn), near = Math.min(...rings.map(r => ringDist(r, x, y))) * UNIT_KM;
+    const on = map.rings.find(o => inRing(o.r, x, y)), hit = on ? on.n === cn : near <= 60;
+    const dot = { t: "dot", c: "dot-you", p: [x, y] };
+    if (!hit && !on) { fb.textContent = "Das ist Meer. Tippe auf Land."; map.set([dot]); return; }   // kein Fehlversuch
+    if (!hit && tries++ === 0) { fb.textContent = `Das ist ${on.n.replace("Volksrepublik ", "")}. Tipp: ${hint}`; map.set([dot]); return; }
+    over = true; fb.textContent = "";
+    const t = TOPO.find(o => o.k === "staat" && o.cname === cn);
+    map.set([{ t: "hl", c: hit ? "hl-ok" : "hl-bad", rings }, dot, { t: "lbl", p: map.xy(...t.pt), s: name }]);
+    done(hit ? (tries ? 6 : 10) : 0, `<p><strong>${hit ? "Treffer" : "Gesucht war"}: ${name}.</strong> ${info}</p>`, box.querySelector(".txt"));
+  });
+}
+function sFoto(box, id, done) {
+  const g = GEO[+id.slice(1)]; let pin = null, over = false;
+  const lbl = o => o.place === o.country ? o.place : `${o.place} (${o.country})`.replace(" (Sabah, Borneo)", " auf Borneo");
+  const wahl = shuffle([g, ...shuffle(GEO.filter(o => o.country !== g.country)).slice(0, 2)]).map(lbl);
+  box.innerHTML = `<div class="mapstep"><div class="txt"><h3>Wo wurde dieses Foto aufgenommen?</h3><img src="${g.img}" alt="Rätselfoto"><p><strong>Einer dieser Orte ist es:</strong><br>${wahl.join("<br>")}</p><p>Setze deine Nadel auf die Karte und logge ein.</p><div><button class="go" type="button" id="m-lock" disabled>Einloggen</button></div></div><div class="mapbox"></div></div>`;
+  const b = box.querySelector("#m-lock");
+  const map = new GeoMap(box.querySelector(".mapbox"), (x, y) => { if (over) return; pin = [x, y]; map.set([{ t: "dot", c: "dot-you", p: pin, big: true }]); b.disabled = false; });
+  b.onclick = () => {
+    over = true; b.classList.add("hide");
+    const km = hav(map.ll(...pin), g.ll), goal = map.xy(...g.ll), p = km <= 150 ? 10 : Math.round(10 * Math.exp(-(km - 150) / 1200));
+    map.set([{ t: "ln", a: pin, b: goal }, { t: "dot", c: "dot-you", p: pin, big: true }, { t: "dot", c: "dot-goal", p: goal, big: true }, { t: "lbl", p: goal, s: g.place }]);
+    done(p, `<p><strong>${esc(g.place)}${g.place === g.country ? "" : ", " + esc(g.country)}.</strong> Deine Nadel lag ${fmtKm(km)} entfernt. ${esc(g.info)}</p>`, box.querySelector(".txt"));
+  };
+}
+
+/* ---------- Station 2: Boom ---------- */
+function sGuess(box, id, done) {
+  const x = SCHAETZ[+id[1]], mid = x.min + Math.round((x.max - x.min) / 10 / x.st) * x.st;
+  box.innerHTML = `<h3>${x.q}</h3><div class="guess"><output id="m-out">${num(mid)}${x.u}</output><input type="range" id="m-rng" aria-label="Schätzwert" min="${x.min}" max="${x.max}" step="${x.st}" value="${mid}"><div><button class="go" type="button" id="m-ok">Schätzung einloggen</button></div></div>`;
+  const r = box.querySelector("#m-rng"), b = box.querySelector("#m-ok");
+  r.oninput = () => { box.querySelector("#m-out").textContent = num(+r.value) + x.u; };
+  b.onclick = () => {
+    r.disabled = true; b.classList.add("hide");
+    const off = Math.abs(+r.value - x.a) / (x.max - x.min), p = off <= .04 ? 8 : Math.max(0, Math.round(8 * (1 - off * 2.2)));
+    done(p, `<p><strong>${off <= .04 ? "Fast genau! " : ""}Richtig: ${x.fa}.</strong> Deine Schätzung: ${num(+r.value)}${x.u}. ${x.f}</p>`);
+  };
+}
+function sChain(box, id, done) {
+  let i = 0, err = 0; const order = shuffle(KETTE.map((_, j) => j));
+  box.innerHTML = `<h3>Wie wird ein Land ohne Rohstoffe reich?</h3><p>Tippe die sechs Schritte in der richtigen Reihenfolge an. Beginne mit Japans Problem.</p><div class="choices">${order.map(j => `<button class="choice" type="button" data-j="${j}"><span class="no">·</span>${KETTE[j]}</button>`).join("")}</div><p class="fbline bad" aria-live="polite"></p>`;
+  const fb = box.querySelector(".fbline");
+  box.querySelector(".choices").onclick = e => {
+    const b = e.target.closest(".choice"); if (!b || b.disabled) return;
+    if (+b.dataset.j !== i) { err++; fb.textContent = "Noch nicht. Überlege: Was muss davor passieren?"; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 600); return; }
+    b.classList.add("right"); b.disabled = true; b.querySelector(".no").textContent = ++i; b.parentNode.insertBefore(b, b.parentNode.children[i - 1]); fb.textContent = "";
+    if (i === KETTE.length) done(Math.max(4, 20 - err * 3), `<p><strong>${err ? "Geschafft" : "Fehlerfrei"}!</strong> So wurde Japan zur Wirtschaftsmacht. Der Kreislauf hat eine Schwachstelle: Kommen keine Rohstoffe an oder kauft niemand die Waren, steht alles still.</p>`);
+  };
+}
+const gift = (good, c) => `<svg viewBox="0 0 84 96" aria-hidden="true"><rect x="8" y="34" width="68" height="58" rx="4" fill="${c}"/><rect x="36" y="34" width="12" height="58" fill="#fff"/>${good ? `<path d="M42 34C20 6 8 22 24 30L42 34C64 6 76 22 60 30Z" fill="#fff" stroke="#1c1d22" stroke-width="2"/>` : ""}</svg>`;
+function sBelt(box, id, done) {
+  const res = []; let kz = null;
+  box.innerHTML = `<h3>Qualitätskontrolle am Fließband</h3><p>Tippe jedes Paket <strong>ohne Schleife</strong> an, bevor es vom Band fällt. Pakete mit Schleife laufen weiter. Eine Runde dauert 20 Sekunden.</p><div class="belt" id="m-belt"></div><div class="beltnums"><span>Zeit: <b id="b-t">20</b> s</span><span>Gefunden: <b id="b-h">0</b></span><span>Fehler: <b id="b-f">0</b></span></div><div id="b-ctl"><button class="go" type="button" id="b-go">Runde 1 starten</button></div>`;
+  const belt = box.querySelector("#m-belt"), ctl = box.querySelector("#b-ctl"), set = (i, v) => { box.querySelector(i).textContent = v; };
+  const cols = ["#a8483a", "#2f7a4f", "#2f5f9e"];
+  const play = () => {
+    ctl.innerHTML = ""; belt.innerHTML = "";
+    let hit = 0, wrong = 0, bad = 0, items = [], raf, last = performance.now(), t0 = last, next = 0, made = 0;
+    const W = belt.clientWidth, speed = (W + 84) / (kz === "stop" ? 4.6 : 3.1), gap = kz === "stop" ? 900 : 620, rate = kz === "teil" ? .2 : .38;
+    stopGame = () => { cancelAnimationFrame(raf); stopGame = null; };
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000), t = now - t0; last = now;
+      if (t < 20000 && t >= next) {
+        next = t + gap; const good = made++ % 4 === 0 || Math.random() > rate, b = document.createElement("button");
+        b.type = "button"; b.className = "pk"; b.setAttribute("aria-label", good ? "Paket mit Schleife" : "Paket ohne Schleife");
+        b.innerHTML = gift(good, kz === "lampe" && !good ? "#e0a800" : cols[made % 3]);
+        const o = { b, good, x: -84, dead: false };
+        if (!good) bad++;
+        b.addEventListener("pointerdown", () => { if (o.dead) return; o.dead = true; if (good) { wrong++; b.classList.add("false"); } else { hit++; b.classList.add("hit"); } set("#b-h", hit); set("#b-f", wrong); });
+        items.push(o); belt.appendChild(b);
+      }
+      items = items.filter(o => { o.x += speed * dt; o.b.style.transform = `translateX(${o.x}px)`; if (o.x > W) { if (!o.good && !o.dead) { wrong++; set("#b-f", wrong); } o.b.remove(); return false; } return true; });
+      set("#b-t", Math.max(0, Math.ceil((20000 - t) / 1000)));
+      if (t >= 20000 && !items.length) { stopGame = null; end(hit, wrong, bad); } else raf = requestAnimationFrame(tick);
+    };
+    set("#b-h", 0); set("#b-f", 0); raf = requestAnimationFrame(tick);
+  };
+  const end = (h, w, bad) => {
+    res.push(Math.max(0, Math.round(100 * (1 - w / Math.max(1, h + w)))));
+    if (res.length === 1) {
+      ctl.innerHTML = `<div class="step" style="padding-top:0"><p><strong>Runde 1: ${h} von ${bad} fehlerhaften Paketen gefunden, ${w} Fehler.</strong> Bei Toyota heißt das Prinzip <strong>Kaizen</strong>: Alle im Team verbessern die Arbeit jeden Tag ein wenig. Was verbesserst du für Runde 2?</p><div class="choices"><button class="choice" type="button" data-k="lampe">Eine Warnanzeige färbt fehlerhafte Pakete gelb</button><button class="choice" type="button" data-k="stop">Wer ein Problem sieht, darf das Band verlangsamen</button><button class="choice" type="button" data-k="teil">Schleifen liegen griffbereit, es entstehen weniger Fehler</button></div></div>`;
+      ctl.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kz = b.dataset.k; ctl.onclick = null; play(); belt.scrollIntoView({ block: "center", behavior: "smooth" }); };
+    } else {
+      const best = Math.max(...res);
+      done(Math.round(best / 5), `<p><strong>Runde 1: ${res[0]} % richtig, Runde 2: ${res[1]} % richtig.</strong> ${res[1] > res[0] ? "Deine Verbesserung hat gewirkt." : res[1] === res[0] ? "Gleich gut. Bei Toyota würde das Team jetzt die nächste Idee testen." : "Diesmal lief es schlechter. Bei Toyota würde das Team jetzt eine andere Idee testen."} Kaizen bedeutet „Veränderung zum Besseren“. Auch Porsche in Leipzig arbeitet mit Ideen aus Japan.</p>`);
+    }
+  };
+  box.querySelector("#b-go").onclick = play;
+}
+function pick(box, opts, right, max, okText, done, cls) {       // zwei Versuche, dann Auflösung
+  let tries = 0; const list = box.querySelector(".choices");
+  list.onclick = e => {
+    const b = e.target.closest(".choice"); if (!b || b.disabled) return;
+    const j = +b.dataset.j, fin = p => { list.querySelectorAll(".choice").forEach(c => { c.disabled = true; if (+c.dataset.j === right) c.classList.add("right"); }); done(p, okText(p, j)); };
+    if (j === right) return fin(tries ? Math.round(max / 2) : max);
+    b.classList.add("wrong"); b.disabled = true;
+    if (tries++) return fin(0);
+    box.querySelector(".fbline").textContent = cls || "Keine gute Idee. Versuche es noch einmal.";
+  };
+}
+function sTrans(box, id, done) {
+  const x = LIEF[+id[1]];
+  box.innerHTML = `<h3>Lieferung nach Leipzig: ${x.t}</h3><p>${x.d} Welches Verkehrsmittel wählst du?</p><div class="choices trans">${TR.map((t, j) => `<button class="choice" type="button" data-j="${j}"><b>${t[0]}</b>${t.slice(1).join("<br>")}</button>`).join("")}</div><p class="fbline bad" aria-live="polite"></p><p class="small">Gerundete Richtwerte für die Strecke China nach Deutschland.</p>`;
+  pick(box, TR, x.a, 10, p => `<p><strong>${p ? "Gut geplant" : "Besser wäre"}: ${TR[x.a][0]}.</strong> ${x.f}</p>`, done, "Prüfe noch einmal Zeit, Kosten und CO₂.");
+}
+
+/* ---------- Station 3: Bedrohung ---------- */
+function sCase(box, id, done) {
+  const z = SZ[+id[1]], j = +id[2], [frage, opts, info] = z.s[j];
+  box.innerHTML = `<p class="small"><strong>${z.n}</strong> · ${z.o}</p><h3>${frage}</h3><div class="choices">${shuffle([0, 1, 2]).map(o => `<button class="choice" type="button" data-j="${o}">${opts[o]}</button>`).join("")}</div><p class="fbline bad" aria-live="polite"></p>`;
+  pick(box, opts, 0, 10, p => `<p><strong>${p === 10 ? "Richtig." : p ? "Im zweiten Versuch richtig." : `Richtig wäre: ${opts[0].replace(/\.$/, "")}.`}</strong> ${info}</p>${j === 3 ? `<p><strong>Was wirklich geschah:</strong> ${z.r}</p>` : ""}`, done, j === 3 || frage.startsWith("Warum") ? "Das stimmt nicht. Versuche es noch einmal." : "Das wäre gefährlich. Versuche es noch einmal.");
+}
+
+/* ---------- Finale ---------- */
+function finale() {
+  const F = S.fin || { v: 50, a: [], t: "" };
+  el(`${lights()}<div class="step"><h3>Was prägt den Raum stärker: Boom oder Bedrohung?</h3><p>1. Stellt den Regler auf euer Urteil.</p>
+    <div class="guess"><div class="scale"><span>Boom</span><span>Bedrohung</span></div><input type="range" id="f-v" min="0" max="100" value="${F.v}" aria-label="Urteil zwischen Boom und Bedrohung"></div>
+    <p>2. Wählt die zwei Gründe, die euch am meisten überzeugen.</p><div class="args">${ARG.map((a, i) => `<button class="choice" type="button" data-a="${i}" aria-pressed="${F.a.includes(i)}">${a[1]}</button>`).join("")}</div>
+    <p><label for="m-text">3. Begründet euer Urteil in einem Satz. Ihr lest ihn gleich der Klasse vor.</label></p><textarea id="m-text" maxlength="280" placeholder="Ich finde, dass …">${esc(F.t)}</textarea>
+    <p class="fbline bad" aria-live="polite"></p><div class="row2"><button class="go" type="button" id="f-ok">Urkunde ausstellen</button><button class="ghost" type="button" id="m-home">Übersicht</button></div></div>`);
+  window.scrollTo(0, 0);
+  const keep = () => { F.v = +q("#f-v").value; F.t = q("#m-text").value; S.fin = F; save(); };
+  q("#f-v").oninput = keep; q("#m-text").oninput = keep;
+  q(".args").onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; const i = +b.dataset.a;
+    F.a = F.a.includes(i) ? F.a.filter(x => x !== i) : [...F.a, i].slice(-2);
+    app.querySelectorAll("[data-a]").forEach(c => c.setAttribute("aria-pressed", F.a.includes(+c.dataset.a))); keep(); };
+  q("#f-ok").onclick = () => { keep();
+    if (F.a.length < 2 || F.t.trim().length < 15) { q(".fbline").textContent = F.a.length < 2 ? "Wählt noch zwei Gründe aus." : "Schreibt noch einen ganzen Satz als Begründung."; return; }
+    urkunde(F); };
+}
+function urkunde(F) {
+  const n = Object.keys(S.res).length, p = total(), schnitt = p / n, v = F.v;
+  const rang = schnitt >= 850 ? "Logistik-Profi Asien" : schnitt >= 600 ? "Asien-Kenner" : "Asien-Entdecker";
+  el(`${lights()}<div class="step"><div class="urkunde"><p class="small">Urkunde · Mission Geschenke-Express · Dezember 2026</p><div class="wer">${esc(names())}</div><p><strong>${rang}</strong> mit ${num(p)} von ${num(n * 1000)} Punkten aus ${n} Stationen</p>
+    <table>${Object.entries(ST).filter(([m]) => S.res[m] !== undefined).map(([m, x]) => `<tr><td>${x.t}</td><td>${num(S.res[m])}</td></tr>`).join("")}</table>
+    <p><strong>Urteil:</strong> ${v < 35 ? "Der Boom prägt den Raum stärker." : v > 65 ? "Die Bedrohung prägt den Raum stärker." : "Boom und Bedrohung halten sich fast die Waage."}</p><p><strong>Gründe:</strong> ${F.a.map(i => ARG[i][1]).join("; ")}</p><blockquote>„${esc(F.t.trim())}“</blockquote><p>Frohe Weihnachten!</p></div>
+    <div class="row2"><button class="go" type="button" id="m-home">Übersicht</button><button class="ghost" type="button" id="m-fin">Urteil ändern</button><a href="#spiele">Weiter zu den Duellen</a></div></div>`);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Ansichten: #mission (Start) und #mehr; alte Anker bleiben gültig ---------- */
+function route() {
+  const h = location.hash.slice(1), more = ["mehr", "nachrichten", "fotos", "videos", "quiz", "spiele"].includes(h);
+  $("mission").classList.toggle("hide", more); $("mehr").classList.toggle("hide", !more);
+  $("nav-mission").toggleAttribute("aria-current", !more); $("nav-mehr").toggleAttribute("aria-current", more);
+  $(more ? "nav-mehr" : "nav-mission").setAttribute("aria-current", "page");
+  if (more) home();
+  if (more && h !== "mehr") $(h).scrollIntoView(); else window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+home(); route();
+})();
 </script>
