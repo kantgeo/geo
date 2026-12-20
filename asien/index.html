@@ -272,6 +272,25 @@ footer ul { padding-left: 18px; margin: 6px 0; }
 .playing .fbline:empty { display: none; }
 .playing .mapstep .fbline:empty { display: block; }
 .mhud { gap: 8px 12px; } .mhud strong { font-size: 20px; } .mhud .ghost { font-size: 15px !important; padding: 8px 10px; }
+/* ===== Bonusspiele (ohne Wertung) ===== */
+.bonus { margin-top: 30px; }
+.bonus h3 { font-family: var(--font-display); font-size: 27px; margin: 0 0 4px; }
+.bonus p { margin: 0 0 14px; }
+.bgrid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .bgrid { grid-template-columns: minmax(0, 1fr); } }
+.bgrid .choice { display: grid; gap: 2px; align-content: start; text-decoration: none; }
+.bgrid .choice b { font-family: var(--font-display); font-size: 20px; line-height: 1.2; }
+.bgrid .choice:disabled { opacity: .5; }
+.memo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 760px; }
+.memo button { min-height: 104px; padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--accent); color: transparent;
+  font: 600 17px/1.2 var(--font-body); cursor: pointer; hyphens: auto; overflow-wrap: anywhere; }
+.memo button.up { background: var(--surface); color: var(--fg); }
+.memo button.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+@media (max-width: 520px) { .memo { gap: 6px; } .memo button { font-size: 13px; min-height: 78px; padding: 3px; } }
+.bigword { min-height: 190px; max-width: 760px; display: grid; place-items: center; text-align: center; padding: 18px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 8vw, 64px); line-height: 1.05; overflow-wrap: anywhere; }
+.pair { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; }
+.pair .choice { min-height: 84px; text-align: center; font-size: 19px; font-weight: 600; }
 </style>
 
 <div class="wrap">
@@ -669,7 +688,7 @@ const GEO = [
     info: "Reisbauer auf Bali. Die fruchtbaren Vulkanböden erlauben mehrere Ernten im Jahr.",
     credit: ["CEphoto, Uwe Aranas, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Gianyar-Regency_Bali_Indonesia_A-rice-farmer-working-in-his-paddy-01.jpg"] },
   { img: "img/shibuya.jpg", place: "Tokyo", country: "Japan", ll: [139.700, 35.659], st: "3.4",
-    info: "Shibuya-Kreuzung in Tokyo, Teil des größten Ballungsraums der Erde.",
+    info: "Shibuya-Kreuzung in Tokyo, Teil eines der größten Ballungsräume der Erde.",
     credit: ["William J Sisti, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Tokyo_(13001951595).jpg"] },
   { img: "img/petronas.jpg", place: "Kuala Lumpur", country: "Malaysia", ll: [101.712, 3.158], st: "3.7",
     info: "Petronas-Türme in Kuala Lumpur, Symbol für Malaysias Aufstieg zum Tigerstaat.",
@@ -1128,7 +1147,7 @@ function home(top) {
     <div class="stationen">${Object.entries(ST).map(([m, x], i) => { const d = S.res[m] !== undefined, r = S.run[m];
       return `<button class="st${d ? " done" : ""}" type="button" data-st="${m}"><img src="${x.img}" alt=""><span class="in"><span class="nr">Station ${i + 1} · ca. 15 Min.</span><b>${x.t}</b><span>${x.k}</span><span class="do">${d ? `${starTxt(stars(S.res[m]))}<br>${num(S.res[m])} Punkte, noch einmal spielen` : r ? `Weiterspielen (${r.i + 1} von ${r.s.length})` : "Station starten"}</span></span></button>`; }).join("")}</div>
     <div class="finalebox"><p><strong>Finale:</strong> ${n >= 2 ? "Fällt euer Urteil und holt euch die Urkunde." : `Öffnet sich nach zwei Stationen. Noch ${2 - n}.`}</p><button class="go" type="button" id="m-fin" ${n >= 2 ? "" : "disabled"}>Zum Finale</button></div>
-    ${n >= 2 ? `<p style="margin-top:16px">Noch Zeit? Spielt die dritte Station oder gegeneinander: <a href="#spiele">Topographie-Rennen und Foto-Detektiv</a></p>` : ""}`);
+    ${bonusHtml(n >= 2)}`);
   if (top) window.scrollTo(0, 0);
 }
 app.addEventListener("input", e => { const k = { "m-n0": 0, "m-n1": 1 }[e.target.id]; if (k !== undefined) { S.n[k] = e.target.value.trim(); save(); } });
@@ -1136,6 +1155,8 @@ app.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.closest("#m-mode")) { S.duo = b.dataset.m === "1"; save(); home(); }
   else if (b.dataset.st) start(b.dataset.st);
+  else if (b.dataset.bonus) bonus(b.dataset.bonus);
+  else if (b.id === "m-bback") toBonus();
   else if (b.id === "m-home") home(true);
   else if (b.id === "m-fin") finale();
   else if (b.id === "m-reset") {
@@ -1328,8 +1349,156 @@ function urkunde(F) {
   el(`${lights()}<div class="step"><div class="urkunde"><p class="small">Urkunde · Mission Geschenke-Express · Dezember 2026</p><div class="wer">${esc(names())}</div><p><strong>${rang}</strong> mit ${num(p)} von ${num(n * 1000)} Punkten aus ${n} Stationen</p>
     <table>${Object.entries(ST).filter(([m]) => S.res[m] !== undefined).map(([m, x]) => `<tr><td>${x.t}</td><td>${num(S.res[m])}</td></tr>`).join("")}</table>
     <p><strong>Urteil:</strong> ${v < 35 ? "Der Boom prägt den Raum stärker." : v > 65 ? "Die Bedrohung prägt den Raum stärker." : "Boom und Bedrohung halten sich fast die Waage."}</p><p><strong>Gründe:</strong> ${F.a.map(i => ARG[i][1]).join("; ")}</p><blockquote>„${esc(F.t.trim())}“</blockquote><p>Frohe Weihnachten!</p></div>
-    <div class="row2"><button class="go" type="button" id="m-home">Übersicht</button><button class="ghost" type="button" id="m-fin">Urteil ändern</button><a href="#spiele">Weiter zu den Duellen</a></div></div>`);
+    <div class="row2"><button class="go" type="button" id="m-home">Übersicht</button><button class="ghost" type="button" id="m-fin">Urteil ändern</button><button class="ghost" type="button" id="m-bback">Zu den Bonusspielen</button></div></div>`);
   window.scrollTo(0, 0);
+}
+
+/* ---------- Bonusspiele: ohne Wertung, ab zwei Stationen ---------- */
+const BON = { w: ["Weihnachten in Asien", "Quiz mit 8 Fragen"], r: ["Wer erklärt, wer rät?", "Zu zweit: Begriffe erraten in 60 Sekunden"], v: ["Größer oder kleiner?", "Länder vergleichen, bis ein Fehler kommt"],
+  p: ["Memory: Land und Hauptstadt", "8 Paare finden, allein oder zu zweit"], h: ["Hafen-Hektik in Japan", "Import oder Export? 45 Sekunden Tempo"], f: ["Wahr oder erfunden?", "10 verblüffende Behauptungen"] };
+const WEIH = [
+  ["Was essen viele Familien in Japan am 24. Dezember?", ["Frittiertes Hähnchen", "Gans mit Rotkohl", "Kartoffelsalat mit Würstchen"], "Eine Werbekampagne der 1970er-Jahre machte daraus eine Tradition. Viele bestellen Wochen vorher."],
+  ["In welchem Monat beginnt auf den Philippinen die Weihnachtszeit?", ["September", "November", "Dezember"], "Sobald der Monatsname auf „ber“ endet, laufen dort die ersten Weihnachtslieder."],
+  ["Was ist ein „Parol“ auf den Philippinen?", ["Eine Laterne in Sternform", "Ein Festessen mit Fisch", "Ein geschmücktes Boot"], "Die bunten Sterne hängen an Häusern und Straßen. Früher bestanden sie aus Bambus und Papier."],
+  ["Wie sieht der typische Weihnachtskuchen in Japan aus?", ["Biskuittorte mit Sahne und Erdbeeren", "Stollen mit Rosinen", "Lebkuchenhaus"], "Weihnachten ist in Japan kein Feiertag, sondern eher ein Fest für Paare und Freunde."],
+  ["In welchem Land Südostasiens leben die meisten Christen?", ["Philippinen", "Thailand", "Vietnam"], "Die Philippinen waren über 300 Jahre spanische Kolonie. Die meisten Menschen dort sind katholisch."],
+  ["Was gilt am 25. Dezember in Südkorea?", ["Es ist ein gesetzlicher Feiertag", "Weihnachten ist dort unbekannt", "Alle haben Schulprüfungen"], "Rund ein Viertel der Menschen in Südkorea ist christlich."],
+  ["Wie warm ist es an Heiligabend tagsüber in Singapur?", ["Etwa 30 °C", "Etwa 15 °C", "Etwa 0 °C"], "Singapur liegt fast am Äquator. Dort ist es das ganze Jahr über heiß und feucht."],
+  ["In Leipzig ist Heiligabend, 18 Uhr. Wie spät ist es in Tokyo?", ["2 Uhr am 25. Dezember", "10 Uhr am 24. Dezember", "18 Uhr am 24. Dezember"], "Tokyo ist uns im Winter acht Stunden voraus."]
+];
+const FAKT = [
+  [1, "Japan besteht aus mehr als 10.000 Inseln.", "Eine Zählung von 2023 kam auf 14.125 Inseln. Bewohnt sind nur wenige Hundert."],
+  [1, "Das Wort „Tsunami“ kommt aus dem Japanischen und bedeutet Hafenwelle.", "Fischer bemerkten auf dem offenen Meer nichts und fanden bei der Rückkehr ihren Hafen zerstört vor."],
+  [0, "Singapur ist kleiner als Leipzig.", "Singapur hat rund 735 km², Leipzig rund 300 km²."],
+  [1, "Taifune und Hurrikane sind die gleiche Art von Sturm.", "Nur der Name unterscheidet sich: Taifun im Nordwestpazifik, Hurrikan im Atlantik."],
+  [0, "Alle Länder Südostasiens liegen am Meer.", "Laos hat als einziges Land der Region keine Küste."],
+  [0, "Thailand war eine französische Kolonie.", "Thailand war als einziges Land Südostasiens nie Kolonie."],
+  [0, "Orang-Utans leben in freier Natur in Afrika.", "Es gibt sie nur auf Borneo und Sumatra. Nahe bei dir leben welche im Leipziger Zoo."],
+  [1, "Toyota ging aus einer Firma für Webstühle hervor.", "Die Familie Toyoda baute zuerst automatische Webstühle, ab den 1930er-Jahren auch Autos."],
+  [1, "Samsung begann 1938 als Handelsfirma für Lebensmittel.", "Verkauft wurden unter anderem Nudeln und getrockneter Fisch."],
+  [0, "In Japan bebt die Erde nur alle paar Jahre spürbar.", "Japan zählt über 1.000 spürbare Beben pro Jahr."],
+  [0, "Der Äquator verläuft durch Japan.", "Er verläuft durch Indonesien, zum Beispiel über Sumatra und Borneo."],
+  [1, "Leipzig hat eine Partnerstadt in Vietnam.", "Es ist Ho-Chi-Minh-Stadt, seit 2021."],
+  [0, "Malaysia liegt nur auf dem Festland.", "Ein großer Teil liegt auf der Insel Borneo."],
+  [1, "Im Großraum Tokyo leben mehr Menschen als in ganz Australien.", "Im Großraum leben über 30 Millionen Menschen, in Australien rund 27 Millionen."]
+];
+const LAND = [["China", 1419, 9597], ["Indonesien", 283, 1905], ["Japan", 124, 378], ["Philippinen", 116, 300], ["Vietnam", 101, 331], ["Deutschland", 84, 358], ["Thailand", 72, 513], ["Myanmar", 54, 677],
+  ["Südkorea", 52, 100], ["Malaysia", 36, 330], ["Nordkorea", 26, 121], ["Taiwan", 23, 36], ["Kambodscha", 18, 181], ["Laos", 8, 237], ["Singapur", 6, .7], ["Brunei", .5, 5.8]];
+const WARE = [["Erdöl", 0], ["Eisenerz", 0], ["Steinkohle", 0], ["Erdgas", 0], ["Kupfererz", 0], ["Weizen", 0], ["Sojabohnen", 0], ["Baumwolle", 0], ["Futtermais", 0],
+  ["Autos", 1], ["Industrieroboter", 1], ["Kameras", 1], ["Motorräder", 1], ["Bagger", 1], ["Autoteile", 1], ["Schiffsmotoren", 1], ["Maschinen für Chipfabriken", 1], ["Druckmaschinen", 1]];
+const WORT = ["Tsunami", "Container", "Reisfeld", "Vulkan", "Roboter", "Sushi", "Erdbeben", "Äquator", "Orang-Utan", "Taifun", "Tokyo", "Schokolade", "Fließband", "Sirene", "Hafen", "Regenwald", "Computerchip", "Singapur", "Toyota", "Insel",
+  "Stäbchen", "Tigerstaat", "Frachtflugzeug", "Turnschuhe", "Hochhaus", "Hauptstadt", "Karaoke", "Manga", "Lichterkette", "Geschenkpapier", "Partnerstadt", "Kokosnuss", "Güterzug", "Rucksack", "Monsun", "Weihnachtsmann"];
+const who = i => esc(S.n[i] || "Spieler " + (i + 1));
+function bonusHtml(open) {
+  return `<section class="bonus" id="m-bon"><h3>Bonusspiele</h3><p>${open ? "Nur zum Spaß: Hier gibt es keine Punkte für die Urkunde." : "Öffnen sich nach zwei Stationen. Sie zählen nicht für die Urkunde."}</p><div class="bgrid">${Object.entries(BON).map(([k, x]) =>
+    `<button class="choice" type="button" data-bonus="${k}" ${open ? "" : "disabled"}><b>${x[0]}</b>${x[1]}</button>`).join("")}${open ? `<a class="choice" href="#spiele"><b>Topographie-Rennen und Foto-Detektiv</b>Duelle auf der Karte</a>` : ""}</div></section>`;
+}
+function toBonus() { home(); q("#m-bon").scrollIntoView(); }
+function bonus(k) {
+  if (stopGame) stopGame();
+  el(`<div class="mhud"><strong>${BON[k][0]}</strong><span>Bonus, ohne Wertung</span><button class="ghost" type="button" id="m-bback">Alle Bonusspiele</button></div><div class="step" id="m-step"></div>`, true);
+  window.scrollTo(0, 0);
+  ({ w: bQuiz, r: bWort, v: bHoch, p: bMemo, h: bHafen, f: bFakt })[k](q("#m-step"));
+}
+const ende = (box, k, titel, text) => { box.innerHTML = `<h3>${titel}</h3><p>${text}</p><div class="row2"><button class="go" type="button" data-bonus="${k}">Noch einmal</button><button class="ghost" type="button" id="m-bback">Alle Bonusspiele</button></div>`; };
+// Fragenfolge mit sofortiger Rückmeldung; liste: [Frage, Antworten (erste = richtig), Erklärung]
+function folge(box, k, liste, mischen, schluss) {
+  let i = 0, ok = 0;
+  const zeig = () => {
+    if (i >= liste.length) return ende(box, k, `${ok} von ${liste.length} richtig`, schluss(ok));
+    const [f, opts, info, richtig = 0] = liste[i], ord = mischen ? shuffle(opts.map((_, j) => j)) : opts.map((_, j) => j);
+    box.innerHTML = `<p class="small">Frage ${i + 1} von ${liste.length}</p><h3>${f}</h3><div class="${mischen ? "choices" : "pair"}">${ord.map(j => `<button class="choice" type="button" data-j="${j}">${opts[j]}</button>`).join("")}</div>`;
+    const bs = box.querySelectorAll(".choice");
+    bs.forEach(b => b.onclick = () => {
+      const gut = +b.dataset.j === richtig; if (gut) ok++; else b.classList.add("wrong"); i++;
+      bs.forEach(c => { c.disabled = true; if (+c.dataset.j === richtig) c.classList.add("right"); });
+      const d = document.createElement("div"); d.className = "say " + (gut ? "ok" : "bad"); d.setAttribute("aria-live", "polite");
+      d.innerHTML = `<p><strong>${gut ? "Richtig." : "Leider nicht."}</strong> ${info}</p><div><button class="go" type="button">Weiter</button></div>`;
+      box.appendChild(d); d.querySelector("button").onclick = zeig; d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  };
+  zeig();
+}
+const bQuiz = box => folge(box, "w", shuffle(WEIH), true, n => n >= 6 ? "Du könntest in Manila und Tokyo mitfeiern." : "Jetzt weißt du mehr als die meisten. Frag zu Hause deine Familie.");
+const bFakt = box => folge(box, "f", shuffle(FAKT).slice(0, 10).map(([w, t, x]) => [t, ["Wahr", "Erfunden"], x, w ? 0 : 1]), false, n => n >= 8 ? "Dir macht niemand etwas vor." : "Beim nächsten Versuch kommen zum Teil andere Behauptungen.");
+// Countdown, der beim Verlassen des Spiels endet
+function uhr(sek, zeig, fertig) {
+  const bis = Date.now() + sek * 1000, t = setInterval(() => { const r = Math.ceil((bis - Date.now()) / 1000); zeig(Math.max(0, r)); if (r <= 0) { stopGame(); fertig(); } }, 200);
+  stopGame = () => { clearInterval(t); stopGame = null; }; zeig(sek);
+}
+function bWort(box) {
+  let stapel = shuffle(WORT); const erg = [];
+  const bereit = () => {
+    const n = erg.length;
+    if (n === 2) return ende(box, "r", `${erg[0] + erg[1]} Begriffe geschafft`, `Runde 1: ${erg[0]}, Runde 2: ${erg[1]}. Schafft ihr beim nächsten Mal mehr?`);
+    box.innerHTML = `<h3>Runde ${n + 1}: ${S.duo ? who(n) + " erklärt, " + who(1 - n) + " rät" : "Eine Person erklärt, die andere rät"}</h3><p>Wer erklärt, hält das iPad so, dass die andere Person nichts sieht. Das Wort und Teile davon sind verboten. Wie viele Begriffe schafft ihr in 60 Sekunden?</p><div><button class="go" type="button" id="w-go">Los</button></div>`;
+    q("#w-go").onclick = () => {
+      let ok = 0;
+      box.innerHTML = `<div class="beltnums"><span>Zeit: <b id="w-t"></b> s</span><span>Erraten: <b id="w-o">0</b></span></div><div class="bigword" id="w-w"></div><div class="pair"><button class="choice" type="button" id="w-x">Überspringen</button><button class="choice right" type="button" id="w-j">Erraten</button></div>`;
+      const neuW = () => { if (!stapel.length) stapel = shuffle(WORT); q("#w-w").textContent = stapel.pop(); };
+      q("#w-j").onclick = () => { q("#w-o").textContent = ++ok; neuW(); }; q("#w-x").onclick = neuW; neuW();
+      uhr(60, r => { q("#w-t").textContent = r; }, () => { erg.push(ok); bereit(); });
+    };
+  };
+  bereit();
+}
+function bHoch(box) {
+  let serie = 0;
+  const frage = () => {
+    const art = Math.random() < .5 ? 1 : 2; let a, b;
+    do { [a, b] = shuffle(LAND); } while (Math.max(a[art], b[art]) / Math.min(a[art], b[art]) < 1.12);
+    const wert = l => art === 1 ? `${num(l[1])} Mio. Menschen` : `${l[2] < 1 ? num(l[2] * 1000) : num(Math.round(l[2] * 1000))} km²`;
+    box.innerHTML = `<p class="small">Serie: ${serie}</p><h3>${art === 1 ? "Wo leben mehr Menschen?" : "Welches Land hat die größere Fläche?"}</h3><div class="pair">${[a, b].map((l, i) => `<button class="choice" type="button" data-i="${i}">${l[0]}</button>`).join("")}</div><p class="small">Gerundete Werte, Bevölkerung 2024 (UN).</p>`;
+    const bs = [...box.querySelectorAll(".choice")];
+    bs.forEach((c, i) => c.onclick = () => {
+      const l = [a, b], gut = l[i][art] > l[1 - i][art];
+      bs.forEach((x, j) => { x.disabled = true; x.innerHTML = `${l[j][0]}<br>${wert(l[j])}`; x.classList.add(l[j][art] > l[1 - j][art] ? "right" : "wrong"); });
+      if (gut) serie++;
+      const d = document.createElement("div"); d.innerHTML = `<button class="go" type="button">${gut ? "Richtig, nächstes Paar" : "Ergebnis"}</button>`; box.appendChild(d);
+      d.firstChild.onclick = () => { if (gut) return frage();
+        const alt = store.get("asien-bonus-serie") || 0; if (serie > alt) store.set("asien-bonus-serie", serie);
+        ende(box, "v", `Serie: ${serie}`, serie > alt ? "Neuer Rekord auf diesem iPad!" : alt ? `Der Rekord auf diesem iPad steht bei ${alt}.` : "Das klappt beim nächsten Mal besser."); };
+    });
+  };
+  frage();
+}
+function bMemo(box) {
+  const paare = shuffle(TOPO.filter(o => o.k === "stadt")).slice(0, 8), karten = shuffle(paare.flatMap((o, i) => [[i, o.of], [i, o.name]]));
+  let offen = [], fertig = 0, zug = 0, dran = 0, sperre = false; const pkt = [0, 0];
+  box.innerHTML = `<p>Finde die Paare aus Land und Hauptstadt. ${S.duo ? "Wer ein Paar findet, ist noch einmal dran." : "Schaffst du es in weniger als 20 Zügen?"}</p><p id="p-s" aria-live="polite"><strong></strong></p><div class="memo">${karten.map((c, i) => `<button type="button" data-i="${i}" aria-label="Verdeckte Karte ${i + 1}">${c[1].replace("Seri Begawan", "Seri Bega\u00adwan").replace("Philippinen", "Philip\u00adpinen").replace("Kambodscha", "Kambo\u00addscha")}</button>`).join("")}</div>`;
+  const stand = () => { box.querySelector("#p-s strong").textContent = S.duo ? `${S.n[dran] || "Spieler " + (dran + 1)} ist dran. Stand ${pkt[0]} zu ${pkt[1]}` : `Züge: ${zug}`; };
+  stand();
+  box.querySelector(".memo").onclick = e => {
+    const b = e.target.closest("button"); if (!b || sperre || b.classList.contains("up")) return;
+    b.classList.add("up"); b.setAttribute("aria-label", karten[+b.dataset.i][1]); offen.push(b);
+    if (offen.length < 2) return;
+    zug++; const [x, y] = offen; offen = [];
+    if (karten[+x.dataset.i][0] === karten[+y.dataset.i][0]) {
+      x.classList.add("ok"); y.classList.add("ok"); pkt[dran]++; stand();
+      if (++fertig === 8) setTimeout(() => { if (!box.isConnected) return;
+        ende(box, "p", S.duo ? (pkt[0] === pkt[1] ? "Unentschieden" : `${who(pkt[0] > pkt[1] ? 0 : 1)} gewinnt`) : `Geschafft in ${zug} Zügen`, S.duo ? `Endstand ${pkt[0]} zu ${pkt[1]}.` : "Beim nächsten Mal liegen andere Länder auf dem Tisch."); }, 1200);
+    } else { sperre = true; setTimeout(() => { for (const c of [x, y]) { c.classList.remove("up"); c.setAttribute("aria-label", "Verdeckte Karte " + (+c.dataset.i + 1)); } sperre = false; if (S.duo) dran = 1 - dran; if (box.isConnected) stand(); }, 1300); }
+  };
+}
+function bHafen(box) {
+  box.innerHTML = `<h3>Du leitest einen Hafen in Japan</h3><p>Japan führt Rohstoffe ein und verkauft fertige Technik. Entscheide für jeden Container: Kommt die Ware ins Land (Import) oder geht sie in die Welt (Export)? Ein Fehler kostet 3 Sekunden Pause.</p><div><button class="go" type="button" id="h-go">45 Sekunden starten</button></div>`;
+  q("#h-go").onclick = () => {
+    let ok = 0, fehl = 0, akt, stapel = [], pause = false;
+    box.innerHTML = `<div class="beltnums"><span>Zeit: <b id="h-t"></b> s</span><span>Verladen: <b id="h-o">0</b></span><span>Fehler: <b id="h-f">0</b></span></div><div class="bigword" id="h-w"></div><div class="pair"><button class="choice" type="button" data-x="0">Import: ins Land</button><button class="choice" type="button" data-x="1">Export: in die Welt</button></div><p class="fbline bad" aria-live="polite"></p>`;
+    const bs = box.querySelectorAll(".choice"), fb = box.querySelector(".fbline");
+    const neuH = () => { if (!stapel.length) stapel = shuffle(WARE); akt = stapel.pop(); q("#h-w").textContent = akt[0]; };
+    bs.forEach(b => b.onclick = () => {
+      if (pause) return;
+      if (+b.dataset.x === akt[1]) { q("#h-o").textContent = ++ok; return neuH(); }
+      q("#h-f").textContent = ++fehl; pause = true; bs.forEach(c => { c.disabled = true; });
+      fb.textContent = akt[1] ? `${akt[0]}: fertige Ware, also vor allem Export.` : `${akt[0]}: Rohstoff, also vor allem Import.`;
+      setTimeout(() => { if (!fb.isConnected) return; pause = false; fb.textContent = ""; bs.forEach(c => { c.disabled = false; }); neuH(); }, 3000);
+    });
+    neuH();
+    uhr(45, r => { q("#h-t").textContent = r; }, () => {
+      const alt = store.get("asien-bonus-hafen") || 0; if (ok > alt) store.set("asien-bonus-hafen", ok);
+      ende(box, "h", `${ok} Container verladen`, `${fehl} Fehler. ${ok > alt ? "Neuer Rekord auf diesem iPad!" : `Der Rekord auf diesem iPad steht bei ${alt}.`}`); });
+  };
 }
 
 /* ---------- Ansichten: #mission (Start) und #mehr; alte Anker bleiben gültig ---------- */
