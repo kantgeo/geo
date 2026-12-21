@@ -296,7 +296,7 @@ footer ul { padding-left: 18px; margin: 6px 0; }
 <div class="wrap">
   <header class="masthead">
     <img class="kant" src="img/logo_k.png" alt="Logo das Kant">
-    <div class="stamp"><span><b>Stand 07.12.2026</b></span><span>Klasse 8 · LB 3 Asien Wirtschaft</span></div>
+    <div class="stamp"><span><b>Stand 21.12.2026</b></span><span>Klasse 8 · LB 3 Asien Wirtschaft</span></div>
     <h1>Asien aktuell</h1>
   </header>
   <nav class="views" aria-label="Ansicht wählen"><a href="#mission" id="nav-mission">Mission Geschenke-Express</a><a href="#mehr" id="nav-mehr">Nachrichten, Fotos und Spiele</a></nav>
@@ -414,7 +414,7 @@ footer ul { padding-left: 18px; margin: 6px 0; }
     <p><strong>Bildnachweise</strong> (Wikimedia Commons, Fotos verkleinert):</p>
     <ul id="credits"></ul>
     <p>Spielkarte: Natural Earth (gemeinfrei), vereinfacht.</p>
-    <p>Texte: eigene Kurzfassungen nach den jeweils verlinkten Berichten, Stand 07.12.2026. Grundlage im Unterricht bleibt Terra Geographie 8 Sachsen, Klett, S. 92–111.</p>
+    <p>Texte: eigene Kurzfassungen nach den jeweils verlinkten Berichten, Stand 21.12.2026. Grundlage im Unterricht bleibt Terra Geographie 8 Sachsen, Klett, S. 92–111.</p>
   </footer>
 </div>
 
@@ -426,16 +426,30 @@ const STATIONS = [
 ];
 
 const NEWS = [
+  { tags: ["3.4"], date: "18.12.2026", title: "Japans Notenbank erhöht den Leitzins auf 1,5 Prozent",
+    text: "Am 18. Dezember hat die Bank von Japan den Leitzins von 1,25 auf 1,5 Prozent angehoben. So hoch war er seit 1995 nicht mehr. Grund ist vor allem die Teuerung: Im November stiegen die Preise ohne frische Lebensmittel um 2,6 Prozent, das Ziel der Notenbank sind 2 Prozent. Teures Öl und ein schwacher Yen machen Einfuhren für Japan besonders teuer.",
+    think: "Japan muss fast alle Rohstoffe einführen. Warum ist ein schwacher Yen für das Land ein Problem? Nutze Station 3.4.",
+    src: [["Al Jazeera, 18.12.2026", "https://aljazeera.com/economy/2026/12/18/japan-hikes-interest-rates-to-highest-level-since-1995"],
+          ["StockAnalysis, 18.12.2026", "https://stockanalysis.com/news/boj-raises-rates-december-2026/"]] },
+  { tags: ["3.2", "3.8"], date: "18.12.2026", title: "Überschwemmungen auf Sumatra: Hunderte in Sicherheit gebracht",
+    text: "Nach starkem Regen am 17. Dezember standen in der Provinz Westsumatra sechs Gebiete unter Wasser, darunter die Hauptstadt Padang. Ein Mensch starb, 579 Menschen mussten ihre Häuser verlassen, 377 Rettungskräfte waren im Einsatz. Für die Provinz gilt noch bis zum 18. Januar 2027 eine erhöhte Warnstufe für Wetterkatastrophen. Vor gut einem Jahr waren bei Fluten und Erdrutschen auf Sumatra mehr als 1.000 Menschen ums Leben gekommen.",
+    think: "Auf Sumatra wurde viel Regenwald für Plantagen gerodet. Erkläre mit Station 3.8, warum das Überschwemmungen und Erdrutsche verstärken kann.",
+    src: [["The Star/Bernama, 18.12.2026", "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/18/one-dead-579-evacuated-as-floods-hit-indonesia039s-west-sumatra"],
+          ["Jakarta Post, 15.12.2025", "https://www.thejakartapost.com/indonesia/2025/12/15/sumatra-flood-deaths-reach-1000-as-regions-extend-emergency-status"]] },
+  { tags: ["3.7", "3.3"], date: "17.12.2026", title: "Intel eröffnet neue Chipfabrik in Penang",
+    text: "Der US-Chiphersteller Intel will im Januar 2027 eine neue Fabrik in Penang offiziell eröffnen, der erste Teil arbeitet schon seit diesem Jahr. Dort werden mehrere kleine Chips zu einem leistungsstarken Bauteil zusammengesetzt und verpackt. Für Gebäude und automatische Maschinen sind 2027 und 2028 rund 2,7 Milliarden US-Dollar eingeplant, etwa 11,3 Milliarden Ringgit. Penang ist schon seit den 1970er-Jahren ein Standort für Elektronik.",
+    think: "Warum siedeln sich ausländische Chipfirmen gerade in Malaysia an? Nenne mit Station 3.7 mindestens zwei Standortfaktoren.",
+    src: [["Lowyat.NET, 17.12.2026", "https://www.lowyat.net/2026/411874/intel-packaging-facility-penang/"],
+          ["TrendForce, 11.12.2026", "https://www.trendforce.com/news/2026/12/11/news-intel-sets-january-opening-for-penang-plant-inside-its-global-advanced-packaging-push/"]] },
+  { tags: ["3.8", "3.7"], date: "10.12.2026", title: "Malaysia: Palmöl stapelt sich in den Lagern",
+    text: "Ende November lagerten in Malaysia 3,70 Millionen Tonnen Palmöl, 2,17 Prozent mehr als einen Monat zuvor. Die Ausfuhren sanken im November um gut 16 Prozent auf 1,43 Millionen Tonnen. Auch die Plantagen ernteten weniger: Es wurden 1,87 Millionen Tonnen Rohpalmöl hergestellt, fast 13 Prozent weniger als im Oktober. Die Zahlen stammen von der staatlichen Palmölbehörde MPOB.",
+    think: "Was passiert mit dem Preis, wenn mehr Palmöl im Lager liegt, als verkauft wird? Und was bedeutet das für Kleinbauern aus Station 3.8?",
+    src: [["The Star/Bernama, 10.12.2026", "https://www.thestar.com.my/business/business-news/2026/12/10/malaysia039s-palm-oil-stocks-rise-217-to-37mil-tonnes-in-november---mpob"]] },
   { tags: ["3.3", "3.9"], date: "03.12.2026", title: "Vietnams Exporte wachsen um fast ein Drittel",
     text: "Von Januar bis November 2026 hat Vietnam Waren im Wert von 564,7 Milliarden US-Dollar ins Ausland verkauft, 31 Prozent mehr als im gleichen Zeitraum 2025. Allein im November waren es 65,3 Milliarden Dollar. Rund 82 Prozent dieser Exporte stammen von Firmen mit ausländischem Kapital, nur etwa 18 Prozent von vietnamesischen Unternehmen. Größter Kunde sind die USA, die meisten Einfuhren kommen aus China.",
     think: "Vietnam verkauft vor allem Waren, die ausländische Firmen dort herstellen. Ist das eher Chance oder Risiko? Vergleiche mit den Tigerstaaten aus Station 3.3.",
     src: [["VietnamPlus/VNA, 03.12.2026", "https://en.vietnamplus.vn/vietnam-posts-third-consecutive-monthly-trade-surplus-post356481.vnp"],
           ["Vietnam Investment Review, 03.12.2026", "https://vir.com.vn/vietnams-import-and-export-turnover-reaches-113-trillion-166551.html"]] },
-  { tags: ["3.4"], date: "30.11.2026", title: "Japans Notenbank will gegen den schwachen Yen vorgehen",
-    text: "Am 30. November deutete der Chef der Bank von Japan in einer Rede in Nagoya an, dass die Notenbank bei ihrer Sitzung am 17. und 18. Dezember den Leitzins anheben könnte. Die meisten Fachleute erwarten einen Schritt von 1,25 auf 1,5 Prozent. Der Yen war zuvor stark gefallen, Mitte November zeitweise auf über 160 Yen pro US-Dollar. Weil Japan Öl, Gas und viele Rohstoffe einführen muss, werden diese Einfuhren mit einem schwachen Yen teurer.",
-    think: "Warum trifft ein schwacher Yen ein rohstoffarmes Land besonders hart? Und welchen Unternehmen nützt er trotzdem?",
-    src: [["Khaleej Times/Reuters, 30.11.2026", "https://www.khaleejtimes.com/business/bank-of-japan-chief-signals-strong-chance-of-december-rate-hike"],
-          ["FXStreet, 27.11.2026", "https://www.fxstreet.com/analysis/japanese-yens-weakness-pushes-tokyo-core-inflation-to-a-16-month-high-for-households-202611271758"]] },
   { tags: ["3.6"], date: "28.11.2026", title: "Toyota baut den vierten Monat in Folge weniger Autos",
     text: "Im Oktober 2026 hat Toyota weltweit rund 852.000 Fahrzeuge hergestellt, 8,1 Prozent weniger als ein Jahr zuvor. Es war der vierte Rückgang in Folge. Am stärksten sank die Produktion in den Auslandswerken, um fast 11 Prozent, vor allem wegen der schwachen Nachfrage in China und wegen Überschwemmungen in Thailand. In den USA verkaufte Toyota dagegen 6,5 Prozent mehr Autos, weil Hybridautos dort gefragt sind.",
     think: "Toyota produziert in vielen Ländern. Welche Vor- und Nachteile eines Global Players zeigt diese Meldung? Nutze Station 3.6.",
@@ -447,21 +461,6 @@ const NEWS = [
     src: [["AOL/Reuters, 27.11.2026", "https://www.aol.de/articles/us-z%C3%B6lle-bringen-eu-indonesien-143011000.html"],
           ["Eco-Business", "https://www.eco-business.com/ms/news/eu-delays-deforestation-law-again-as-indonesian-palm-oil-sector-pushes-for-smallholder-exemptions/"],
           ["Business Today, 22.09.2026", "https://www.businesstoday.com.my/2026/09/22/eudr-framework-finalised-are-malaysian-producers-ready/"]] },
-  { tags: ["3.2", "3.8"], date: "26.11.2026", title: "Indonesien: Erst kam der Regen zu spät, dann die Fluten",
-    text: "Wegen El Niño beginnt die Regenzeit 2026 in mehr als 60 Prozent Indonesiens später als üblich. Ende November gab es trotzdem schwere Überschwemmungen und Erdrutsche: Am Fluss Kapuas auf Borneo waren knapp 29.000 Menschen betroffen, in Riau auf Sumatra mehr als 17.600. Beide Bezirke riefen den Notstand aus. Der Höhepunkt der Regenzeit wird erst zwischen Dezember und Februar erwartet. Der malaysische Palmölrat rechnet außerdem damit, dass El Niño 2027 die Palmölernte in Indonesien verringert.",
-    think: "Borneo und Sumatra sind auch Palmöl-Regionen. Überlege mit Station 3.8: Warum können abgeholzte Flächen Überschwemmungen verstärken?",
-    src: [["The Star/Jakarta Post, 26.11.2026", "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/26/after-wildfires-floods-and-landslides-batter-parts-of-indonesia"],
-          ["New Straits Times, 25.11.2026", "https://www.nst.com.my/amp/business/corporate/2026/11/1585367/cpo-prices-stay-above-rm4100-tonne-december-mpoc"]] },
-  { tags: ["3.2"], date: "19.11.2026", title: "Erdbeben in Kumamoto: Die Region kommt nicht zur Ruhe",
-    text: "Am 19. November um 2:22 Uhr nachts bebte im Süden der Insel Kyushu die Erde mit der Stärke 5,7. Zwei Menschen wurden leicht verletzt, eine Tsunami-Gefahr bestand laut Wetterbehörde JMA nicht. Die Präfektur Kumamoto war schon im Juli 2026 von einem schweren Beben getroffen worden. Die Behörde warnte, dass in den nächsten Tagen weitere starke Erdstöße möglich sind.",
-    think: "Warum gibt es gerade in Japan so viele Erdbeben? Erkläre mit den Platten aus Station 3.2.",
-    src: [["The Nation/Jiji, 19.11.2026", "https://www.nationthailand.com/news/40073696"],
-          ["China Daily HK, 19.11.2026", "https://www.chinadailyhk.com/article/642914"]] },
-  { tags: ["3.7", "3.3"], date: "17.11.2026", title: "Malaysia zieht so viele Investitionen an wie nie",
-    text: "Von Januar bis September 2026 hat Malaysia Investitionen über 350,4 Milliarden Ringgit genehmigt, 20,7 Prozent mehr als im Vorjahr. Es geht um 4.387 Projekte, die rund 152.000 Arbeitsplätze schaffen könnten. Am meisten Geld fließt in den Bundesstaat Johor nahe Singapur, dahinter folgen Selangor und Penang. Ein großer Teil der Projekte sind Rechenzentren für Cloud-Dienste und künstliche Intelligenz.",
-    think: "Vergleiche mit Station 3.7: Früher Kautschuk und Zinn, heute Chips und Rechenzentren. Was sagt das über Malaysias Entwicklung?",
-    src: [["The Star, 17.11.2026", "https://www.thestar.com.my/business/business-news/2026/11/17/malaysia-records-rm3504bil-approved-investments-in-9m26-up-207---mida"],
-          ["Bernama/MIDA, 17.11.2026", "https://bernama.com/en/press/news.php?id=2635478"]] },
   { tags: ["leipzig", "3.3"], date: "16.11.2026", title: "Gericht bremst Ausbau des Frachtflughafens Leipzig/Halle",
     text: "Der Flughafen Leipzig/Halle mit dem größten DHL-Drehkreuz der Welt will mehr Platz für Frachtflugzeuge schaffen, auch für Flüge aus Asien. Dagegen hatten zehn Parteien geklagt, darunter der Umweltverband BUND, die Stadt Schkeuditz und Anwohner. Das Oberverwaltungsgericht in Bautzen wies die Klagen wegen Lärm und Klima am 16. November größtenteils ab. Weil aber der Naturschutz nicht richtig geprüft wurde, darf der Ausbau vorerst nicht umgesetzt werden.",
     think: "Wer profitiert vom Ausbau, wer trägt die Nachteile? Nenne je zwei Gruppen und denke an die Waren aus Asien.",
@@ -525,16 +524,16 @@ const VIDEOS = [
 ];
 
 const QUIZ = [
+  { q: "Auf welchen Wert hat die Bank von Japan am 18. Dezember 2026 den Leitzins angehoben?", o: ["0,5 %", "1,5 %", "5 %"], a: 1,
+    fb: "Von 1,25 auf 1,5 Prozent, so hoch wie seit 1995 nicht mehr. Die Notenbank will damit die steigenden Preise bremsen." },
+  { q: "Was soll in Intels neuer Fabrik in Penang (Malaysia) geschehen?", o: ["Autos montieren", "mehrere kleine Chips zu einem Bauteil zusammensetzen", "Palmöl verarbeiten"], a: 1,
+    fb: "Dort werden Chips zusammengesetzt und verpackt. Die offizielle Eröffnung ist für Januar 2027 geplant." },
+  { q: "Wie viele Menschen mussten nach den Überschwemmungen in Westsumatra am 17. und 18. Dezember ihre Häuser verlassen?", o: ["rund 60", "579", "über 50.000"], a: 1,
+    fb: "579 Menschen wurden in Sicherheit gebracht, ein Mensch starb. Betroffen war auch die Hauptstadt Padang." },
+  { q: "Wie entwickelten sich Malaysias Palmöl-Ausfuhren im November 2026?", o: ["Sie sanken um gut 16 %.", "Sie verdoppelten sich.", "Sie blieben gleich."], a: 0,
+    fb: "Sie sanken auf 1,43 Millionen Tonnen. Deshalb wuchsen die Lager auf 3,70 Millionen Tonnen." },
   { q: "Um wie viel Prozent stiegen Vietnams Exporte von Januar bis November 2026?", o: ["rund 3 %", "rund 31 %", "rund 80 %"], a: 1,
     fb: "Rund 31 Prozent, auf 564,7 Milliarden US-Dollar. Etwa 82 Prozent kommen von Firmen mit ausländischem Kapital." },
-  { q: "Auf welchen Wert soll die Bank von Japan den Leitzins im Dezember 2026 voraussichtlich anheben?", o: ["0,5 %", "1,5 %", "5 %"], a: 1,
-    fb: "Von 1,25 auf 1,5 Prozent. Ein höherer Zins kann den schwachen Yen stützen." },
-  { q: "Warum sank Toyotas Produktion im Ausland im Oktober 2026 besonders stark?", o: ["wegen Streiks in Deutschland", "wegen China und Überschwemmungen in Thailand", "weil Toyota keine Hybridautos mehr baut"], a: 1,
-    fb: "Die Nachfrage in China war schwach, und Überschwemmungen in Thailand störten die Produktion. In den USA stiegen die Verkäufe dagegen." },
-  { q: "Welche Folge hat El Niño 2026 in Indonesien?", o: ["Die Regenzeit beginnt später als üblich.", "Es gibt keine Regenzeit mehr.", "Es schneit auf Borneo."], a: 0,
-    fb: "In mehr als 60 Prozent des Landes beginnt die Regenzeit später. Fachleute erwarten 2027 auch eine kleinere Palmölernte." },
-  { q: "Warum darf der Ausbau des Flughafens Leipzig/Halle vorerst nicht umgesetzt werden?", o: ["wegen zu viel Fluglärm", "wegen Mängeln bei der Naturschutzprüfung", "weil DHL Leipzig verlässt"], a: 1,
-    fb: "Die Klagen zu Lärm und Klima scheiterten größtenteils, beim Naturschutz fand das Gericht Mängel." },
   { q: "Ab wann gilt die EU-Entwaldungsverordnung für große Unternehmen?", o: ["30. Dezember 2026", "1. Januar 2030", "seit 2020"], a: 0,
     fb: "Ab 30. Dezember 2026. Stichtag für Rodungen ist Ende 2020." }
 ];
